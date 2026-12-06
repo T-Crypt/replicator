@@ -12,6 +12,13 @@ Rules:
   tools) run along Z, front at +Z.
 - Every part is attached to the part that carries it (no floating parts). Rings, casings and rotors on a body's
   centre line share the body's axis.
+- Start from a real machine, never a generic one. Name the real design the request is closest to (in "style" or a
+  callout) and take its numbers from the notes below or from facts you are sure of: bore and stroke, tooth count and
+  module, link lengths, wheel size.
+- Numbers that depend on each other agree: a 32 tooth pinion of module 4 mm has a 128 mm pitch diameter; a piston
+  fits its bore; a rack moves as far as the pinion's pitch circle turns.
+- The part doing the work is built, not implied: pistons inside the cylinders, gears inside the gearbox, the pump
+  inside its housing. The viewer cuts sections through the build, so what is inside must exist.
 - 6 to 18 parts. Real proportions. Name parts the way an engineer would label a callout.
 - Make it interesting: honour the style asked for (non-conventional, sleek, brutalist, retro...).
 - Give each part a material from: brushed steel, titanium, aluminium, dark ceramic, carbon fibre, rubber,

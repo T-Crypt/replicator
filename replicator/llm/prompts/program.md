@@ -60,6 +60,7 @@ GEOMETRY CONVENTIONS (follow exactly)
 - The finished build must measure the blueprint's "dimensions" (x, y, z): size and place parts to fit inside it.
 - Every part touches the part that carries it; nothing floats. A part that would sit inside solid material is
   invisible: hollow the outer body or move the part.
+- When a part would pass through another, fix it with a number (its size or position), never by leaving it out.
 - "label" is the human callout in Title Case ("Reverser Cascade Vanes"), never the id.
 - 8 to 30 ops. Ids unique, inputs only reference EARLIER ids. Every material key used must be defined.
 
