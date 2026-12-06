@@ -99,6 +99,7 @@ class MeshGeometry(QQuick3DGeometry):
             self._metal = float(mat.get("metalness", 0.0))
             self._rough = float(mat.get("roughness", 0.5))
             self._opacity = min(max(float(mat.get("opacity", 1.0)), 0.05), 1.0)
+            self._coat = min(max(float(mat.get("clearcoat", 0.0)), 0.0), 1.0)   # paint and glass: a glossy layer over the base
             verts, tri = mesh_arrays(shape.manifold)
             self._tris = len(tri)
             self._lo, self._hi = verts[:, :3].min(0), verts[:, :3].max(0)
@@ -153,6 +154,8 @@ class MeshGeometry(QQuick3DGeometry):
     def roughness(self): return self._rough
     @_ro(float)
     def opacity(self): return self._opacity
+    @_ro(float)
+    def clearcoat(self): return self._coat
     @_ro(float)
     def minY(self): return float(self._lo[1])
     @_ro(float)

@@ -27,7 +27,7 @@ PRESETS: dict[str, tuple[str, str, dict]] = {
     "aluminium_7075": ("7075-T6, clear anodised", "Aerospace", {"base_color": [0.76, 0.77, 0.79], "metalness": 1.0, "roughness": 0.38}),
     "steel_maraging": ("Maraging steel", "Aerospace", {"base_color": [0.40, 0.41, 0.43], "metalness": 1.0, "roughness": 0.3}),
     "tungsten": ("Tungsten", "Aerospace", {"base_color": [0.45, 0.45, 0.47], "metalness": 1.0, "roughness": 0.34}),
-    "carbon_cfrp_twill": ("CFRP twill, clear-coated", "Aerospace", {"base_color": [0.03, 0.032, 0.036], "metalness": 0.1, "roughness": 0.16}),
+    "carbon_cfrp_twill": ("CFRP twill, clear-coated", "Aerospace", {"base_color": [0.03, 0.032, 0.036], "metalness": 0.1, "roughness": 0.16, "clearcoat": 1.0}),
     "peek": ("PEEK", "Aerospace", {"base_color": [0.62, 0.52, 0.38], "metalness": 0.0, "roughness": 0.4}),
     "kevlar": ("Aramid (Kevlar)", "Aerospace", {"base_color": [0.78, 0.60, 0.14], "metalness": 0.0, "roughness": 0.6}),
     "tps_tile": ("Thermal tile (TPS)", "Aerospace", {"base_color": [0.035, 0.035, 0.04], "metalness": 0.0, "roughness": 0.88}),
@@ -39,12 +39,17 @@ PRESETS: dict[str, tuple[str, str, dict]] = {
     "carbon_fibre": ("Carbon fibre", "Polymer", {"base_color": [0.045, 0.048, 0.055], "metalness": 0.1, "roughness": 0.28}),
     "ceramic": ("Ceramic", "Polymer", {"base_color": [0.9, 0.89, 0.86], "metalness": 0.0, "roughness": 0.12}),
     "clay": ("Clay", "Polymer", {"base_color": [0.78, 0.76, 0.72], "metalness": 0.0, "roughness": 0.62}),
-    "paint_orange": ("Safety orange", "Paint", {"base_color": [1.0, 0.36, 0.03], "metalness": 0.0, "roughness": 0.3}),
-    "paint_red": ("Signal red", "Paint", {"base_color": [0.78, 0.04, 0.05], "metalness": 0.0, "roughness": 0.22}),
-    "paint_yellow": ("Machine yellow", "Paint", {"base_color": [0.96, 0.72, 0.04], "metalness": 0.0, "roughness": 0.3}),
-    "paint_green": ("Racing green", "Paint", {"base_color": [0.02, 0.22, 0.12], "metalness": 0.0, "roughness": 0.2}),
-    "paint_blue": ("Cobalt blue", "Paint", {"base_color": [0.03, 0.16, 0.62], "metalness": 0.0, "roughness": 0.2}),
-    "paint_white": ("Gloss white", "Paint", {"base_color": [0.9, 0.9, 0.9], "metalness": 0.0, "roughness": 0.16}),
+    "paint_orange": ("Safety orange", "Paint", {"base_color": [1.0, 0.36, 0.03], "metalness": 0.0, "roughness": 0.3, "clearcoat": 1.0}),
+    "paint_red": ("Signal red", "Paint", {"base_color": [0.78, 0.04, 0.05], "metalness": 0.0, "roughness": 0.22, "clearcoat": 1.0}),
+    "paint_yellow": ("Machine yellow", "Paint", {"base_color": [0.96, 0.72, 0.04], "metalness": 0.0, "roughness": 0.3, "clearcoat": 1.0}),
+    "paint_green": ("Racing green", "Paint", {"base_color": [0.02, 0.22, 0.12], "metalness": 0.0, "roughness": 0.2, "clearcoat": 1.0}),
+    "paint_blue": ("Cobalt blue", "Paint", {"base_color": [0.03, 0.16, 0.62], "metalness": 0.0, "roughness": 0.2, "clearcoat": 1.0}),
+    "paint_white": ("Gloss white", "Paint", {"base_color": [0.9, 0.9, 0.9], "metalness": 0.0, "roughness": 0.16, "clearcoat": 1.0}),
+    "glass_clear": ("Clear glass", "Glass", {"base_color": [0.86, 0.89, 0.91], "metalness": 0.0, "roughness": 0.04, "opacity": 0.22, "clearcoat": 1.0}),
+    "glass_smoked": ("Smoked glass", "Glass", {"base_color": [0.12, 0.13, 0.14], "metalness": 0.0, "roughness": 0.05, "opacity": 0.45, "clearcoat": 1.0}),
+    "glass_frosted": ("Frosted glass", "Glass", {"base_color": [0.85, 0.88, 0.90], "metalness": 0.0, "roughness": 0.55, "opacity": 0.5}),
+    "polycarbonate_clear": ("Polycarbonate, clear", "Glass", {"base_color": [0.85, 0.88, 0.90], "metalness": 0.0, "roughness": 0.08, "opacity": 0.3, "clearcoat": 0.6}),
+    "acrylic_tinted_blue": ("Acrylic, tinted blue", "Glass", {"base_color": [0.30, 0.55, 0.85], "metalness": 0.0, "roughness": 0.06, "opacity": 0.35, "clearcoat": 0.8}),
     "glow_holo": ("Holo glow", "Glow", {"base_color": [0.02, 0.10, 0.14], "metalness": 0.0, "roughness": 0.4, "emissive": [0.2, 0.85, 1.0]}),
     "glow_ember": ("Ember glow", "Glow", {"base_color": [0.14, 0.04, 0.01], "metalness": 0.0, "roughness": 0.4, "emissive": [1.0, 0.42, 0.08]}),
     "glow_plasma": ("Plasma glow", "Glow", {"base_color": [0.08, 0.03, 0.14], "metalness": 0.0, "roughness": 0.4, "emissive": [0.72, 0.38, 1.0]}),
@@ -68,7 +73,8 @@ def _view(d: dict) -> dict:
     c = [min(max(float(x), 0.0), 1.0) for x in (d.get("base_color") or [0.72, 0.73, 0.76])[:3]]
     e = [min(max(float(x), 0.0), 1.0) for x in (d.get("emissive") or [0, 0, 0])[:3]]
     return {"color": _hex(c), "emissive": _hex(e), "metalness": float(d.get("metalness", 0.0)),
-            "roughness": float(d.get("roughness", 0.5))}
+            "roughness": float(d.get("roughness", 0.5)), "opacity": float(d.get("opacity", 1.0)),
+            "clearcoat": float(d.get("clearcoat", 0.0))}
 
 
 def _hex(c: list[float]) -> str:

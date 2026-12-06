@@ -1,6 +1,6 @@
 // Replicator part material: PBR when built, a holo scan while it materializes, cyan line-work in blueprint mode.
 // Uniforms come from HoloMaterial.qml properties: baseColor, emissiveColor, metal, rough, reveal, minY, maxY,
-// blueprint, selected, alpha, cutPlane, cutOn, capColor.
+// blueprint, selected, alpha, coat, cutPlane, cutOn, capColor.
 void MAIN()
 {
     vec3 wp = VAR_WORLD_POSITION;
@@ -44,6 +44,10 @@ void MAIN()
     BASE_COLOR = vec4(albedo, alpha);                                   // < 1 only for glass and clear parts
     METALNESS = mix(metal, 0.0, blueprint);
     ROUGHNESS = mix(rough, 0.9, blueprint);
+    CLEARCOAT_AMOUNT = coat * 0.45 * (1.0 - blueprint);                // full strength darkened the base a stop (shot 2026-12-05)
+    CLEARCOAT_ROUGHNESS = 0.04;
+    if (alpha < 0.999)
+        IOR = 1.5;                                                       // glass and clear plastics
     vec3 em = emissiveColor.rgb;
     em += cyan * (edge * 3.0 + band * lattice * 1.6 + band * 0.15);
     em += cyan * blueprint * (rim * 1.4 + contour * 0.35);

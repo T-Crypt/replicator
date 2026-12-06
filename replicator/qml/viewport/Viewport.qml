@@ -152,7 +152,7 @@ Item {
             antialiasingMode: SceneEnvironment.MSAA
             antialiasingQuality: SceneEnvironment.High
             specularAAEnabled: true
-            tonemapMode: SceneEnvironment.TonemapModeFilmic
+            tonemapMode: root.showcase ? SceneEnvironment.TonemapModeAces : SceneEnvironment.TonemapModeFilmic   // ACES kept paint saturated and metal contrast in Showcase (shots 2026-12-05)
             exposure: root.showcase ? 0.95 : 1.0
             lightProbe: Texture { textureData: studio.envMap; mappingMode: Texture.LightProbe }
             probeExposure: root.showcase ? 1.3 : 0.9
@@ -162,8 +162,8 @@ Item {
             glowIntensity: 0.7
             glowBloom: root.showcase ? 0.12 : 0.2     // 0.35 haloed every silhouette
             glowHDRMinimumValue: 1.0
-            aoEnabled: root.showcase || root.present
-            aoStrength: 50
+            aoEnabled: true                       // contact shadows read depth in every mode (sections, stacked parts)
+            aoStrength: root.showcase || root.present ? 50 : 35
             aoDistance: studio.radius * 0.06
             aoSoftness: 40
             depthOfFieldEnabled: root.showcase && !root.ortho
@@ -208,6 +208,7 @@ Item {
             shadowMapQuality: Light.ShadowMapQualityVeryHigh
             shadowFactor: root.showcase ? 75 : root.present ? 100 : 50
             csmNumSplits: 2
+            softShadowQuality: Light.PCF16         // soft edges; pcfFactor below sets the radius
             shadowBias: 2
             pcfFactor: root.present ? 6 : 3
         }
@@ -315,6 +316,7 @@ Item {
                         opacity: root.displayMode === "xray" ? 0.18 : 1.0
                         materials: HoloMaterial {
                             alpha: part.modelData.opacity
+                            coat: part.modelData.clearcoat
                             baseColor: part.modelData.baseColor
                             emissiveColor: part.modelData.emissive
                             tint: part.modelData.componentColor

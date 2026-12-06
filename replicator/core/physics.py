@@ -17,7 +17,7 @@ DENSITY = (                               # kg/m^3; first match in the material 
     ("gold", 19300), ("tungsten", 19250), ("lead", 11340), ("copper", 8960), ("brass", 8500), ("bronze", 8800),
     ("inconel", 8440), ("nickel", 8900), ("steel", 7850), ("iron", 7870), ("chrome", 7190), ("gunmetal", 8700),
     ("titanium", 4430), ("ceramic", 3900), ("alumin", 2700), ("anodis", 2700), ("clay", 1800), ("glass", 2500), ("concrete", 2400), ("stone", 2600),
-    ("tps", 150), ("carbon", 1600), ("composite", 1800), ("kevlar", 1440), ("peek", 1300), ("rubber", 1150), ("tyre", 1150), ("tire", 1150), ("polymer", 1200),
+    ("tps", 150), ("polycarbonate", 1200), ("carbon", 1600), ("composite", 1800), ("kevlar", 1440), ("peek", 1300), ("rubber", 1150), ("tyre", 1150), ("tire", 1150), ("polymer", 1200),
     ("plastic", 1200), ("abs", 1050), ("pla", 1240), ("nylon", 1150), ("wood", 600), ("foam", 50),
     ("acetal", 1410), ("acrylic", 1180), ("pmma", 1180), ("petg", 1270), ("pcb", 1850), ("fr4", 1850), ("silicon", 2330),
     ("coolant", 1050), ("led", 1200),

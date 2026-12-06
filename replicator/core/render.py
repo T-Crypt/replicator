@@ -52,6 +52,9 @@ def principled(name, spec):
         b.inputs["Transmission Weight"].default_value = 1.0 - a * 0.5
         b.inputs["IOR"].default_value = 1.45
         b.inputs["Alpha"].default_value = max(a, 0.15)
+    if float(spec.get("clearcoat", 0.0)) > 0:      # paint, CFRP, glass: Principled coat layer
+        b.inputs["Coat Weight"].default_value = float(spec["clearcoat"])
+        b.inputs["Coat Roughness"].default_value = 0.04
     e = spec.get("emissive")
     if e and max(e) > 0:
         b.inputs["Emission Color"].default_value = (*[float(x) for x in e[:3]], 1)
