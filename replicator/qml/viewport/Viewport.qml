@@ -16,6 +16,16 @@ Item {
     property real explodeGoal: 0.0           // where explode is heading (framing uses it)
     property string displayMode: "shaded"     // shaded | lines | wire | xray
     property bool colorByComponent: false
+    property string cut: ""                   // section cutaway axis: "" (off) | x | y | z
+    property real cutAt: 0.5                  // plane position across the build on that axis, 0..1
+    property bool cutFlip: false              // cut away the other side
+    readonly property vector4d cutPlane: {
+        const i = ["x", "y", "z"].indexOf(cut)
+        if (i < 0 || studio.dimensions.length !== 3) return Qt.vector4d(1, 0, 0, 1e9)
+        const s = cutFlip ? -1 : 1
+        const at = studio.center[i] + (cutAt - 0.5) * studio.dimensions[i]
+        return Qt.vector4d(i === 0 ? s : 0, i === 1 ? s : 0, i === 2 ? s : 0, s * at)
+    }
     property string isolate: ""               // component id shown alone ("" = all)
     property var hidden: ({})                 // component id -> true
     property string tool: "select"            // select | move | measure
@@ -317,6 +327,9 @@ Item {
                             blueprint: root.blueprint
                             selected: part.isSel ? 1.0 : 0.0
                             xray: root.displayMode === "xray" ? 1.0 : 0.0
+                            cutPlane: root.cutPlane
+                            cutOn: root.cut !== "" ? 1.0 : 0.0
+                            capColor: Theme.accent
                         }
                     }
                     Model {
@@ -328,6 +341,8 @@ Item {
                                      : (root.displayMode === "wire" || root.displayMode === "xray") ? part.modelData.componentColor
                                      : "#0c0d10"
                             strength: root.displayMode === "lines" ? 0.85 : 1.0
+                            cutPlane: root.cutPlane
+                            cutOn: root.cut !== "" ? 1.0 : 0.0
                             minY: part.modelData.minY + studio.ground + part.boom.y
                             maxY: part.modelData.maxY + studio.ground + part.boom.y
                             reveal: part.reveal

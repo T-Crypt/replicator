@@ -14,6 +14,9 @@ CustomMaterial {
     property real blueprint: 0.0
     property real selected: 0.0
     property real xray: 0.0
+    property vector4d cutPlane: Qt.vector4d(1, 0, 0, 0)   // world normal and offset; the positive side is cut away
+    property real cutOn: 0.0
+    property color capColor: "#e8743b"
     property real alpha: 1.0          // glass and clear plastics: blended with SrcAlpha so reflections fade with it too
     sourceBlend: alpha < 0.999 ? CustomMaterial.SrcAlpha : CustomMaterial.NoBlend
     destinationBlend: alpha < 0.999 ? CustomMaterial.OneMinusSrcAlpha : CustomMaterial.NoBlend

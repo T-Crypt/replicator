@@ -122,7 +122,7 @@ ApplicationWindow {
     }
     readonly property var partMenu: ["part.frame", "part.isolate", "part.hide", "part.play", "-", "part.rework", "part.material",
                                      "-", "part.duplicate", "part.delete", "-", "showAll", "fixIssues"]
-    readonly property var sceneMenu: ["frameAll", "showAll", "-", "disp.shaded", "disp.lines", "disp.xray", "-",
+    readonly property var sceneMenu: ["frameAll", "showAll", "-", "disp.shaded", "disp.lines", "disp.xray", "cut.cycle", "-",
                                       "add.tube", "add.nozzle", "add.rotor", "add.grille", "add.box", "add.cylinder", "-", "fixIssues", "blenderOpen"]
 
     // ------------------------------------------------------------------ the action registry
@@ -185,6 +185,10 @@ ApplicationWindow {
         { id: "disp.lines", group: "View", title: "Display: shaded with lines", icon: "lines", checked: () => viewport.displayMode === "lines", run: () => viewport.displayMode = "lines" },
         { id: "disp.wire", group: "View", title: "Display: wireframe", icon: "wire", checked: () => viewport.displayMode === "wire", run: () => viewport.displayMode = "wire" },
         { id: "disp.xray", group: "View", title: "Display: x-ray", icon: "xray", checked: () => viewport.displayMode === "xray", run: () => viewport.displayMode = "xray" },
+        { id: "cut.cycle", group: "View", title: "Section cut: off, X, Y, Z", keys: "X", icon: "layers", checked: () => viewport.cut !== "", run: () => { const o = ["", "x", "y", "z"]; viewport.cut = o[(o.indexOf(viewport.cut) + 1) % 4]; viewport.cutAt = 0.5 } },
+        { id: "cut.flip", group: "View", title: "Section cut: keep the other side", keys: "Shift+X", enabled: () => viewport.cut !== "", run: () => viewport.cutFlip = !viewport.cutFlip },
+        { id: "cut.fwd", group: "View", title: "Section cut: move forward", keys: "]", enabled: () => viewport.cut !== "", run: () => viewport.cutAt = Math.min(1, viewport.cutAt + 0.05) },
+        { id: "cut.back", group: "View", title: "Section cut: move back", keys: "[", enabled: () => viewport.cut !== "", run: () => viewport.cutAt = Math.max(0, viewport.cutAt - 0.05) },
         { id: "colorComp", group: "View", title: "Colour by component", keys: "C", icon: "layers", checked: () => viewport.colorByComponent, run: () => viewport.colorByComponent = !viewport.colorByComponent },
         { id: "grid", group: "View", title: "Floor grid", keys: "G", icon: "grid", checked: () => window.showGrid, run: () => window.showGrid = !window.showGrid },
         { id: "reference", group: "View", title: "Reference images", keys: "R", icon: "reference", checked: () => window.showReference, run: () => window.showReference = !window.showReference },
@@ -226,7 +230,7 @@ ApplicationWindow {
                                    "-", "add.tube", "add.nozzle", "add.rotor", "add.grille"] },
         { title: "Part", items: ["part.frame", "part.isolate", "part.hide", "part.play", "-", "part.rework", "part.material", "-", "part.duplicate", "part.delete"] },
         { title: "View", items: ["frameAll", "frameSel", "-", "view.persp", "view.top", "view.right", "view.front", "-",
-                                 "disp.shaded", "disp.lines", "disp.wire", "disp.xray", "-", "colorComp", "blueprint", "grid", "reference"] },
+                                 "disp.shaded", "disp.lines", "disp.wire", "disp.xray", "-", "cut.cycle", "cut.flip", "cut.fwd", "cut.back", "-", "colorComp", "blueprint", "grid", "reference"] },
         { title: "Render", items: ["mode.showcase", "render", "-", "sheet.blueprint", "sheet.paper", "-", "blenderOpen", "blenderPull"] },
         { title: "Window", items: ["mode.build", "mode.dissect", "mode.reverse", "mode.showcase", "mode.present", "-", "explain",
                                    "-", "toggleLeft", "toggleRight", "toggleTimeline", "focus", "-", "tab.attributes", "tab.materials", "tab.console"] }

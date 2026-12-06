@@ -1,6 +1,6 @@
 // Replicator part material: PBR when built, a holo scan while it materializes, cyan line-work in blueprint mode.
 // Uniforms come from HoloMaterial.qml properties: baseColor, emissiveColor, metal, rough, reveal, minY, maxY,
-// blueprint, selected, alpha, time.
+// blueprint, selected, alpha, cutPlane, cutOn, capColor.
 void MAIN()
 {
     vec3 wp = VAR_WORLD_POSITION;
@@ -8,6 +8,18 @@ void MAIN()
     float scan = mix(minY - span * 0.05, maxY + span * 0.05, reveal);   // the build plane rises with reveal
     if (wp.y > scan)
         discard;                                                         // not built yet
+    // section cutaway: everything on the positive side of the plane is cut away; with culling off, the inside
+    // (back faces) shows through the cut and is painted as a flat cap so the cut reads as solid
+    if (cutOn > 0.5 && dot(wp, cutPlane.xyz) > cutPlane.w)
+        discard;
+    if (cutOn > 0.5 && !gl_FrontFacing) {
+        vec3 cap = mix(baseColor.rgb, capColor.rgb, 0.6);                // the part's own colour, washed in the accent
+        BASE_COLOR = vec4(cap, 1.0);
+        METALNESS = 0.0;
+        ROUGHNESS = 1.0;
+        EMISSIVE_COLOR = cap * 0.12;
+        return;
+    }
 
     vec3 cyan = vec3(0.25, 0.85, 1.0);
     float below = scan - wp.y;
