@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 3D workshop for real machines · Replicator</title>
+<meta name="description" content="Describe a machine in a sentence. Replicator builds it as an exact solid, measures it, takes it apart, prints it and exports it to CAD.">
+<link rel="canonical" href="https://t-crypt.github.io/replicator/">
+<meta name="theme-color" content="#060a10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Replicator">
+<meta property="og:title" content="A 3D workshop for real machines · Replicator">
+<meta property="og:description" content="Describe a machine in a sentence. Replicator builds it as an exact solid, measures it, takes it apart, prints it and exports it to CAD.">
+<meta property="og:url" content="https://t-crypt.github.io/replicator/">
+<meta property="og:image" content="https://raw.githubusercontent.com/T-Crypt/replicator/main/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+  <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+  <header class="head">
+    <a class="brand" href="index.html" aria-label="Replicator home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+      REPLICATOR <span class="rev">v0.3.0</span>
+    </a>
+    <button class="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="usage.html">Usage</a>
+      <a href="guide.html">Guide</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="reference.html">Reference</a>
+      <a class="gh" href="https://github.com/T-Crypt/replicator"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+<section class="hero">
+  <div>
+    <p class="sheetline"><b>R-01</b> · T-CRYPT / REPLICATOR / GENERAL ARRANGEMENT / SHEET 1 OF 5</p>
+    <h1>Real machines,<br>down to the millimetre.</h1>
+    <p class="lede">Describe a machine. Replicator plans it, builds it as an <strong>exact solid</strong>, measures it with thirteen checks, and takes it apart again. Then you print it, or hand it to CAD.</p>
+    <div class="actions">
+      <div class="cmd">
+        <code>pipx install "replicator-workshop[app,mcp]"</code>
+        <button data-copy='pipx install "replicator-workshop[app,mcp]"' aria-label="Copy the install command">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+        </button>
+      </div>
+      <a class="btn primary" href="guide.html">Read the guide</a>
+    </div>
+    <p class="hero-foot">
+      <span><i></i>Python 3.11+</span>
+      <span><i></i>Linux, Wayland or X11</span>
+      <span><i></i>Local models only</span>
+      <span><i></i>MIT</span>
+    </p>
+  </div>
+
+  <div class="hero-fig">
+    <div class="dimwrap">
+      <figure class="fig" style="margin:0">
+        <div class="figkey"><i>FIG. 1</i><i>SECTION X–X</i></div>
+        <img src="img/hero.jpg" width="790" height="640" alt="A turbofan engine cut along its axis: the intake cowl, compressor, orange combustor, turbine and nozzle are exposed, with the cut faces in cyan.">
+        <figcaption class="figcap"><span><b>Turbofan</b> · 14 components</span><span>22 build steps</span></figcaption>
+      </figure>
+      <div aria-hidden="true">
+        <div class="dim-x"><span>1620 mm</span></div>
+        <div class="dim-y"><span>1045 mm</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="bom" role="list" aria-label="Replicator in numbers">
+  <div role="listitem"><b>27</b><span>Modelling operations</span></div>
+  <div role="listitem"><b>13</b><span>Measured checks</span></div>
+  <div role="listitem"><b>47</b><span>Material presets</span></div>
+  <div role="listitem"><b>24</b><span>Import formats</span></div>
+</div>
+
+<section class="band">
+  <div class="sechead"><span class="no">§ 1</span><h2 id="the-model-plans-the-code-computes">The model plans. The code computes.</h2><span class="note">Blueprint → program → solid</span></div>
+  <p class="intro">A language model writes a plan, never coordinates. Proportions come from operations and formulas; numbers come from measurement. When a step fails validation or the kernel, the error goes back to the model for repair.</p>
+  <div class="pipe">
+    <div class="node"><span class="n">01</span><h3 id="specify">Specify</h3><p>A sentence, a sketch or an edit. Knowledge cards add real proportions.</p></div>
+    <div class="node"><span class="n">02</span><h3 id="blueprint">Blueprint</h3><p>Parts, sizes in millimetres, materials and how they fit.</p></div>
+    <div class="node"><span class="n">03</span><h3 id="buildprogram">BuildProgram</h3><p>Ordered operations in JSON, each tagged with its component.</p></div>
+    <div class="node"><span class="n">04</span><h3 id="solid">Solid</h3><p>manifold3d evaluates it step by step, cached by hash.</p></div>
+  </div>
+  <div class="repair"><span>validation error → back to the model, 2 repair rounds</span></div>
+</section>
+
+<section class="band tight">
+  <div class="sechead"><span class="no">§ 2</span><h2 id="what-it-does">What it does</h2><span class="note">One document, many views</span></div>
+  <dl class="rows">
+    <div class="row"><dt>Engineer</dt><dd><b>27 operations</b> including a Rao bell nozzle, involute gears, NACA wings and ISO 273 screw holes. Mass, centre of gravity and inertia come from the exact solid.</dd></div>
+    <div class="row"><dt>See inside</dt><dd>An exploded Dissect view with callouts, a <b>section plane on any axis</b>, and an X-ray display. Move the cut with <code>[</code> and <code>]</code>.</dd></div>
+    <div class="row"><dt>Take apart</dt><dd>Import STEP, GLB, STL, FBX and 20 more formats. Reverse finds pieces, repeated patterns, contacts and a likely assembly order, and marks every finding <b>observed</b>, <b>inferred</b> or <b>unknown</b>.</dd></div>
+    <div class="row"><dt>Print</dt><dd>Fit, orient and scale to your bed; overhang, wall and small-feature checks per part; print time and cost through OrcaSlicer. The export gate refuses a build that does not fit and names the axis.</dd></div>
+    <div class="row"><dt>Hand it on</dt><dd>STEP, DXF at full size, STL, 3MF, GLB, OBJ, URDF and MJCF for MuJoCo or ROS, an A3 drawing sheet, a Blender round trip and Cycles stills.</dd></div>
+    <div class="row"><dt>Agents</dt><dd>An MCP server whose every write is validated and built before it lands. Edits come back as JSON Patches, each one a version you can undo.</dd></div>
+    <div class="row"><dt>Test a model</dt><dd>A seeded benchmark scored by measuring the solid, with a regression gate. Six tasks, including a bracket graded on ISO hole size and a print-in-place hinge graded on clearance.</dd></div>
+  </dl>
+</section>
+
+<section class="band">
+  <div class="sechead"><span class="no">§ 3</span><h2 id="five-modes-one-scene">Five modes, one scene</h2><span class="note">Keys 1–5</span></div>
+  <div class="gallery">
+    <figure class="shot">
+      <a href="img/build.jpg"><div class="im"><img src="img/build.jpg" width="1100" height="638" alt="Build mode: a turbofan on the workshop grid, with the object list and timeline."><span class="mode"><b>1</b> Build</span></div>
+        <figcaption><b>Watch it build</b>Scrub any step, change its parameters, rebuild in milliseconds.</figcaption></a>
+    </figure>
+    <figure class="shot">
+      <a href="img/dissect.jpg"><div class="im"><img src="img/dissect.jpg" width="1100" height="638" alt="Dissect mode: the turbofan exploded along its axis with labelled callouts."><span class="mode"><b>2</b> Dissect</span></div>
+        <figcaption><b>Exploded view</b>Every part slides out along its own axis, with callouts that follow it.</figcaption></a>
+    </figure>
+    <figure class="shot">
+      <a href="img/section.jpg"><div class="im"><img src="img/section.jpg" width="1100" height="638" alt="A section plane cuts a liquid-cooled PC open; the cut faces show in cyan."><span class="mode"><b>X</b> Section</span></div>
+        <figcaption><b>Cut it open</b>A plane on X, Y or Z, moved with the bracket keys. Cut faces stay flat and coloured.</figcaption></a>
+    </figure>
+    <figure class="shot">
+      <a href="img/reverse.jpg"><div class="im"><img src="img/reverse.jpg" width="1100" height="638" alt="Reverse mode: an evidence ledger lists observed facts about the turbofan."><span class="mode"><b>3</b> Reverse</span></div>
+        <figcaption><b>Take a model apart</b>Each finding sits in an evidence ledger, marked observed, inferred or unknown.</figcaption></a>
+    </figure>
+  </div>
+  <p class="intro" style="margin:18px 0 0">Showcase (4) is the product stage with a turntable and Cycles stills. Present (5) plays a checked explanation chapter by chapter.</p>
+</section>
+
+<section class="band tight">
+  <div class="sechead"><span class="no">§ 4</span><h2 id="from-the-screen-to-the-shop">From the screen to the shop</h2><span class="note">Measured, not guessed</span></div>
+  <div class="cards">
+    <div class="card"><span class="k">Printability</span><h3 id="it-tells-you-what-will-not-print">It tells you what will not print</h3><p>Overhang area, wall thickness at the 5th percentile and minimum, and the smallest feature, part by part, at the print scale. Limits come from a cited source.</p></div>
+    <div class="card"><span class="k">Fasteners</span><h3 id="the-hole-size-is-computed">The hole size is computed</h3><p>Name the screw and the fit; the code reads ISO 273 clearance, the tap drill or the heat-set insert bore from a table. The model never guesses a diameter.</p></div>
+    <div class="card"><span class="k">Slicing</span><h3 id="time-grams-cost">Time, grams, cost</h3><p>Export a 3MF and slice it headless with OrcaSlicer. The estimate comes from the slicer, not from an estimate layered on another estimate.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="sechead"><span class="no">§ 5</span><h2 id="a-range-of-builds">A range of builds</h2><span class="note">Real scale, real proportions</span></div>
+  <figure class="fig" style="margin:0">
+    <img src="img/range.jpg" width="1280" height="500" alt="Six builds: a liquid-cooled PC, a Raspberry Pi 5 at real scale, a rocket engine, a turbofan cut open, a two-bedroom house and the PC exploded in Dissect mode.">
+    <figcaption class="figcap"><span><b>FIG. 2</b> · PC, Pi 5, rocket engine, turbofan section, house, exploded PC</span><span>Showcase / Dissect</span></figcaption>
+  </figure>
+</section>
+
+<section class="band tight">
+  <div class="sechead"><span class="no">§ 6</span><h2 id="start">Start</h2><span class="note">No model needed for the examples</span></div>
+  <dl class="rows">
+    <div class="row"><dt>Install</dt><dd>Python 3.11 or later. <code>pipx install "replicator-workshop[app,mcp]"</code> then <code>replicator</code>. The start screen lists nine examples; open one and the workshop works without any model.</dd></div>
+    <div class="row"><dt>Add a model</dt><dd>Point it at any OpenAI-compatible endpoint. For a llama.cpp server on the same machine, nothing needs setting; otherwise name the URL, model and key variable in <code>services.json</code>.</dd></div>
+    <div class="row"><dt>Drive it</dt><dd><code>replicator-mcp</code> serves the workshop over stdio. <code>python -m tools.check program.json</code> validates, builds and measures from a terminal.</dd></div>
+  </dl>
+</section>
+
+<div class="cta">
+  <div>
+    <h2 id="the-guide-goes-deeper-than-this-page">The guide goes deeper than this page.</h2>
+    <p>Every operation, the program format, printing, exports and the model setup.</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="guide.html">Open the guide</a>
+    <a class="btn" href="troubleshooting.html">Troubleshooting</a>
+  </div>
+</div>
+
+  </main>
+  <footer class="tb-wrap">
+    <div class="tb-top">
+      <div class="tb-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+        T-CRYPT / REPLICATOR
+      </div>
+      <div class="tb-links">
+        <a href="https://github.com/T-Crypt/replicator">Source</a>
+        <a href="https://github.com/T-Crypt/replicator/releases">Releases</a>
+        <a href="https://pypi.org/project/replicator-workshop/">PyPI</a>
+        <a href="https://github.com/T-Crypt/replicator/issues">Issues</a>
+        <a href="https://github.com/T-Crypt/replicator/blob/main/LICENSE">MIT licence</a>
+      </div>
+    </div>
+    <dl class="tb">
+      <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
+      <div><dt>Drawing</dt><dd>General arrangement</dd></div>
+      <div><dt>Dwg no.</dt><dd>R-01</dd></div>
+      <div><dt>Rev</dt><dd>0.3.0</dd></div>
+      <div><dt>Scale</dt><dd>1:1</dd></div>
+      <div><dt>Sheet</dt><dd>1 of 5</dd></div>
+    </dl>
+  </footer>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>

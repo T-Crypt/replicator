@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Replicator</title>
+<meta name="description" content="What each Replicator problem means and how to fix it: models, imports, printing, the viewport, Blender and the command line.">
+<link rel="canonical" href="https://t-crypt.github.io/replicator/troubleshooting.html">
+<meta name="theme-color" content="#060a10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Replicator">
+<meta property="og:title" content="Troubleshooting · Replicator">
+<meta property="og:description" content="What each Replicator problem means and how to fix it: models, imports, printing, the viewport, Blender and the command line.">
+<meta property="og:url" content="https://t-crypt.github.io/replicator/troubleshooting.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/T-Crypt/replicator/main/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+  <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+  <header class="head">
+    <a class="brand" href="index.html" aria-label="Replicator home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+      REPLICATOR <span class="rev">v0.3.0</span>
+    </a>
+    <button class="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="usage.html">Usage</a>
+      <a href="guide.html">Guide</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="reference.html">Reference</a>
+      <a class="gh" href="https://github.com/T-Crypt/replicator"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+<div class="doc"><aside class="toc" aria-label="On this page"><p class="t">On this page</p><ul><li><a href="#install-and-start">Install and start</a></li><li><a href="#replicator-starts-an-old-version" class="sub">replicator starts an old version</a></li><li><a href="#the-window-opens-but-the-viewport-is-black" class="sub">The window opens but the viewport is black</a></li><li><a href="#the-app-exits-with-a-message-about-the-gpu" class="sub">The app exits with a message about the GPU</a></li><li><a href="#the-window-is-too-small-or-the-panels-crowd-the-build" class="sub">The window is too small or the panels crowd the build</a></li><li><a href="#models">Models</a></li><li><a href="#replicate-does-nothing-or-the-console-shows-an-engine-error" class="sub">Replicate does nothing, or the console shows an engine error</a></li><li><a href="#no-valid-program-after-3-rounds" class="sub">no valid program after 3 rounds</a></li><li><a href="#the-reply-is-empty" class="sub">The reply is empty</a></li><li><a href="#the-model-changes-something-i-did-not-ask-for" class="sub">The model changes something I did not ask for</a></li><li><a href="#imports-and-reverse">Imports and reverse</a></li><li><a href="#a-cad-file-will-not-import" class="sub">A CAD file will not import</a></li><li><a href="#an-archive-is-refused" class="sub">An archive is refused</a></li><li><a href="#a-file-imports-at-the-wrong-scale-or-orientation" class="sub">A file imports at the wrong scale or orientation</a></li><li><a href="#geometry-and-checks">Geometry and checks</a></li><li><a href="#a-part-is-reported-as-buried-or-floating" class="sub">A part is reported as buried or floating</a></li><li><a href="#round-deletes-a-thin-feature" class="sub">round deletes a thin feature</a></li><li><a href="#the-section-cut-shows-only-a-disc" class="sub">The section cut shows only a disc</a></li><li><a href="#mass-is-marked-with" class="sub">Mass is marked with *</a></li><li><a href="#printing">Printing</a></li><li><a href="#an-export-is-refused-because-the-build-does-not-fit" class="sub">An export is refused because the build does not fit</a></li><li><a href="#print_job-cannot-find-orcaslicer" class="sub">print_job cannot find OrcaSlicer</a></li><li><a href="#printcheck-flags-details-that-look-fine" class="sub">printcheck flags details that look fine</a></li><li><a href="#blender-and-images">Blender and images</a></li><li><a href="#open-in-blender-cannot-connect" class="sub">Open in Blender cannot connect</a></li><li><a href="#image-to-3d-does-nothing" class="sub">Image to 3D does nothing</a></li><li><a href="#development">Development</a></li><li><a href="#tests-fail-in-a-fresh-checkout" class="sub">Tests fail in a fresh checkout</a></li><li><a href="#a-change-made-the-benchmark-worse" class="sub">A change made the benchmark worse</a></li></ul></aside><article class="prose"><h1 id="troubleshooting">Troubleshooting</h1>
+<p>Find the problem, then the fix. Each entry says what you see, why it happens and what to do. Commands that use <code>python -m tools...</code> need a checkout of the repository; <code>replicator</code> and <code>replicator-mcp</code> are installed commands.</p>
+<h2 id="install-and-start">Install and start</h2>
+<h3 id="replicator-starts-an-old-version"><code>replicator</code> starts an old version</h3>
+<p><code>pipx</code> keeps the version it installed. Check what is there, then upgrade:</p>
+<pre><code class="language-sh">pipx list | grep replicator
+pipx upgrade replicator-workshop
+</code></pre>
+<p>If it still shows an old version, the package on PyPI is older than the release. Compare with the <a href="https://pypi.org/project/replicator-workshop/">PyPI page</a>. Installing from a checkout uses the working tree: <code>pipx install --force .</code> from the repository root.</p>
+<h3 id="the-window-opens-but-the-viewport-is-black">The window opens but the viewport is black</h3>
+<p>Qt Quick 3D needs a GPU and a display connection. Qt's <code>offscreen</code> platform cannot run Quick3D, so a shell without <code>WAYLAND_DISPLAY</code> or <code>DISPLAY</code> produces a black or aborted window. Run it from your desktop session, or pass the socket explicitly:</p>
+<pre><code class="language-sh">WAYLAND_DISPLAY=wayland-1 replicator
+</code></pre>
+<p>For a machine with no usable GPU, draw with the CPU:</p>
+<pre><code class="language-sh">replicator --software
+</code></pre>
+<p>That uses Mesa llvmpipe and is slow; it exists for checks and remote sessions.</p>
+<h3 id="the-app-exits-with-a-message-about-the-gpu">The app exits with a message about the GPU</h3>
+<p>The window normally draws on the Intel iGPU when an NVIDIA card is present, so the card stays free for a model server. On a machine where that policy does not fit, choose one:</p>
+<pre><code class="language-sh">REPLICATOR_GPU=any replicator    # allow the discrete card
+REPLICATOR_GPU=igpu replicator   # force the integrated GPU
+</code></pre>
+<h3 id="the-window-is-too-small-or-the-panels-crowd-the-build">The window is too small or the panels crowd the build</h3>
+<p>Press <code>F11</code> for focus mode: the viewport alone, no panels. <code>Ctrl+J</code> hides the manager dock, <code>Ctrl+T</code> the timeline. In Showcase and Present the chrome is hidden already.</p>
+<h2 id="models">Models</h2>
+<h3 id="replicate-does-nothing-or-the-console-shows-an-engine-error">Replicate does nothing, or the console shows an engine error</h3>
+<p>No endpoint answered. Replicator calls only the endpoints you name; there is no built-in cloud service. Check, in order:</p>
+<ol>
+<li>The server is running and its URL ends in <code>/v1</code>.</li>
+<li><code>REPLICATOR_LLM_URL</code> and <code>REPLICATOR_LLM_MODEL</code> point at it, or the <code>default_engine</code> in <code>services.json</code> does.</li>
+<li>The key variable named by <code>key_env</code> is set. The error <code>engine 'x' needs an API key in $Y, which is not set</code> names the variable.</li>
+<li>The model name is exactly what the server lists.</li>
+</ol>
+<p>Test the endpoint outside Replicator with the OpenAI-compatible <code>/models</code> route, for example:</p>
+<pre><code class="language-sh">python -c &quot;import urllib.request,os;u=os.environ.get('REPLICATOR_LLM_URL','http://127.0.0.1:8080/v1');print(urllib.request.urlopen(u+'/models',timeout=5).read()[:200])&quot;
+</code></pre>
+<h3 id="no-valid-program-after-3-rounds"><code>no valid program after 3 rounds</code></h3>
+<p>The model's program failed validation or the kernel three times. This is a model quality problem, not a geometry bug. In order of effect:</p>
+<ul>
+<li>Use a larger model. A 27B to 32B model is a sensible floor for complex builds; small models fail on assemblies.</li>
+<li>Keep constrained decoding off unless you have measured it. <code>"constrained": true</code> and <code>REPLICATOR_CONSTRAINED=1</code> are opt-in for a reason.</li>
+<li>Run the benchmark on the model before giving it a role: <code>python -m tools.bench run --engine local --task all --seed 13 --trials 3</code>.</li>
+<li>Read the last error in the console. It quotes the failing operation and parameter.</li>
+</ul>
+<h3 id="the-reply-is-empty">The reply is empty</h3>
+<p>The error <code>the reply was empty (the model may have spent its budget thinking)</code> means the server returned no content, usually because a reasoning model used its whole budget on hidden tokens. Raise the server's output budget, or use a model that answers in JSON directly.</p>
+<h3 id="the-model-changes-something-i-did-not-ask-for">The model changes something I did not ask for</h3>
+<p>Scope the edit to a part: select it, press <code>Ctrl+E</code>, and describe the change. The edit is then limited to that component's operations; anything outside the scope is refused and sent back to the model as an error. For a whole-build edit, use the specify box and check the diff in the timeline.</p>
+<h2 id="imports-and-reverse">Imports and reverse</h2>
+<h3 id="a-cad-file-will-not-import">A CAD file will not import</h3>
+<p>24 formats are routed: meshes (GLB, GLTF, OBJ, PLY, STL, 3MF, OFF, DAE), CAD (STEP, IGES, 3DXML, ABC), Blender formats (BLEND, FBX, USD, USDA, USDC, USDZ), and ZIP, TAR, TGZ and GZ archives. STEP and IGES are read directly. Formats that need conversion use Blender; if Blender is missing, the error is <code>Blender could not convert &lt;file&gt;</code>. Install Blender, or export the file as STEP or GLB from its own application.</p>
+<h3 id="an-archive-is-refused">An archive is refused</h3>
+<p>Archives unpack into their own new folder, with limits and no execution. The errors name the reason: more than 5000 entries, more than 2 GB unpacked, or an entry that would land outside its folder. Repack the archive without those entries.</p>
+<h3 id="a-file-imports-at-the-wrong-scale-or-orientation">A file imports at the wrong scale or orientation</h3>
+<p>Imports are normalised to Y-up and millimetres. STL and 3MF are treated as Z-up and rotated. A model in centimetres or inches arrives 10 or 25.4 times too large; scale it after import. The Reverse ledger marks what was measured and what was assumed.</p>
+<h2 id="geometry-and-checks">Geometry and checks</h2>
+<h3 id="a-part-is-reported-as-buried-or-floating">A part is reported as buried or floating</h3>
+<p>A housing must be hollow for parts inside it to count as visible. Use <code>tube</code>, <code>shell</code> or a <code>revolve</code> with an inner wall. A part that sits in a cavity touches nothing and is reported as loose. Place it against a wall or give it a seat.</p>
+<h3 id="round-deletes-a-thin-feature"><code>round</code> deletes a thin feature</h3>
+<p><code>round</code> erodes then regrows, so anything thinner than twice its radius vanishes. Reduce the radius or thicken the feature. The kernel reports the failure rather than returning a broken solid.</p>
+<h3 id="the-section-cut-shows-only-a-disc">The section cut shows only a disc</h3>
+<p>You are cutting across the length of a body that lies along the cut axis. A Z cut on a Z-long engine shows its cross-section. Press <code>X</code> to cycle to the axis along the body, then move the plane with <code>[</code> and <code>]</code>. <code>Shift+X</code> keeps the other side.</p>
+<h3 id="mass-is-marked-with">Mass is marked with <code>*</code></h3>
+<p>The material's name does not contain a substance in the density table, so the mass uses an assumed density. Pick a preset whose id names the substance (<code>titanium_ti6al4v</code>, <code>steel_...</code>), or accept the flag. The status bar never hides an assumption.</p>
+<h2 id="printing">Printing</h2>
+<h3 id="an-export-is-refused-because-the-build-does-not-fit">An export is refused because the build does not fit</h3>
+<p>The active printer's bed is smaller than the build. The message gives the overflow on each axis and the scale that would fit. Use <em>Scale to fit</em> in the Print menu, choose a larger bed in Preferences, or export without an active printer. Nothing is clipped silently.</p>
+<h3 id="print_job-cannot-find-orcaslicer"><code>print_job</code> cannot find OrcaSlicer</h3>
+<p>The slicer is looked up as <code>--slicer</code>, then <code>$REPLICATOR_SLICER</code>, then the usual binary names on <code>PATH</code>. Point it at the binary:</p>
+<pre><code class="language-sh">REPLICATOR_SLICER=/path/to/orca-slicer python -m tools.print_job program.json
+python -m tools.print_job program.json --dry-run   # show the command it would run
+</code></pre>
+<p>A real slice needs OrcaSlicer installed; CI only tests the command builder and the result parser.</p>
+<h3 id="printcheck-flags-details-that-look-fine"><code>printcheck</code> flags details that look fine</h3>
+<p>At 1:50, a 10 mm mullion is 0.2 mm and will not print. That is a correct finding, not a false alarm. The report gives the 5th percentile and the minimum wall so a single bad ray does not dominate. Thicken the part, or accept the warning for a display model.</p>
+<h2 id="blender-and-images">Blender and images</h2>
+<h3 id="open-in-blender-cannot-connect"><em>Open in Blender</em> cannot connect</h3>
+<p>Replicator talks to the vendored mcp-for-blender add-on over <code>localhost:9876</code>, and only there. Start Blender with the add-on enabled, then use the menu action. A firewall or a second Blender instance holding the port gives <code>Blender closed the connection without a reply</code>. Close the other instance and retry.</p>
+<h3 id="image-to-3d-does-nothing">Image to 3D does nothing</h3>
+<p>It needs a ComfyUI you run, with the Hunyuan3D 2.x models installed. Set <code>COMFY_URL</code> if it is not on <code>http://127.0.0.1:8188</code>. Replicator does not download or host these models.</p>
+<h2 id="development">Development</h2>
+<h3 id="tests-fail-in-a-fresh-checkout">Tests fail in a fresh checkout</h3>
+<p>Use the repository's virtual environment and install the app and test extras:</p>
+<pre><code class="language-sh">python -m venv .venv
+.venv/bin/pip install -e &quot;.[all]&quot;
+.venv/bin/python -m pytest -q
+</code></pre>
+<p>The suite runs headless in about 25 seconds. A <code>--shot</code> still needs a Wayland socket; <code>tools.review</code> and <code>tools/shot.sh</code> need one too, because Qt Quick 3D cannot render offscreen.</p>
+<h3 id="a-change-made-the-benchmark-worse">A change made the benchmark worse</h3>
+<p><code>python -m tools.bench gate</code> exits 1 when the score drops. Compare the report with the previous run before changing the gate: a model or prompt change that lowers a task usually lowers it for a reason. The bracket task grades hole size against ISO 273; the hinge task grades the measured gap between the moving parts.</p></article></div>
+  </main>
+  <footer class="tb-wrap">
+    <div class="tb-top">
+      <div class="tb-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+        T-CRYPT / REPLICATOR
+      </div>
+      <div class="tb-links">
+        <a href="https://github.com/T-Crypt/replicator">Source</a>
+        <a href="https://github.com/T-Crypt/replicator/releases">Releases</a>
+        <a href="https://pypi.org/project/replicator-workshop/">PyPI</a>
+        <a href="https://github.com/T-Crypt/replicator/issues">Issues</a>
+        <a href="https://github.com/T-Crypt/replicator/blob/main/LICENSE">MIT licence</a>
+      </div>
+    </div>
+    <dl class="tb">
+      <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
+      <div><dt>Drawing</dt><dd>Fault finding</dd></div>
+      <div><dt>Dwg no.</dt><dd>R-04</dd></div>
+      <div><dt>Rev</dt><dd>0.3.0</dd></div>
+      <div><dt>Scale</dt><dd>1:1</dd></div>
+      <div><dt>Sheet</dt><dd>4 of 5</dd></div>
+    </dl>
+  </footer>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>

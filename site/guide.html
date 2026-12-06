@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide · Replicator</title>
+<meta name="description" content="The Replicator guide: how a build is made, every operation, models, agents, printing and the BuildProgram format.">
+<link rel="canonical" href="https://t-crypt.github.io/replicator/guide.html">
+<meta name="theme-color" content="#060a10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Replicator">
+<meta property="og:title" content="Guide · Replicator">
+<meta property="og:description" content="The Replicator guide: how a build is made, every operation, models, agents, printing and the BuildProgram format.">
+<meta property="og:url" content="https://t-crypt.github.io/replicator/guide.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/T-Crypt/replicator/main/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+  <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+  <header class="head">
+    <a class="brand" href="index.html" aria-label="Replicator home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+      REPLICATOR <span class="rev">v0.3.0</span>
+    </a>
+    <button class="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="usage.html">Usage</a>
+      <a href="guide.html">Guide</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="reference.html">Reference</a>
+      <a class="gh" href="https://github.com/T-Crypt/replicator"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+<div class="doc"><aside class="toc" aria-label="On this page"><p class="t">On this page</p><ul><li><a href="#how-a-build-is-made">How a build is made</a></li><li><a href="#checks-and-measurements">Checks and measurements</a></li><li><a href="#operations">Operations</a></li><li><a href="#modes-and-viewport">Modes and viewport</a></li><li><a href="#models">Models</a></li><li><a href="#agents-mcp">Agents (MCP)</a></li><li><a href="#printing">Printing</a></li><li><a href="#exports">Exports</a></li><li><a href="#image-to-3d-and-blender">Image to 3D and Blender</a></li><li><a href="#command-line-tools">Command-line tools</a></li><li><a href="#benchmark">Benchmark</a></li><li><a href="#the-buildprogram">The BuildProgram</a></li><li><a href="#project-layout">Project layout</a></li><li><a href="#what-replicator-never-does">What Replicator never does</a></li></ul></aside><article class="prose"><h1 id="replicator-guide">Replicator guide</h1>
+<p>The README covers installing and the main ideas. This guide is the reference: how a build is made, every
+operation, the models, agents, printing, the command-line tools and the program format.</p>
+<h2 id="how-a-build-is-made">How a build is made</h2>
+<ol>
+<li><strong>Specify.</strong> You type what you want, for example <em>"a two-bedroom house with a gable roof"</em>. Code picks up to
+   two knowledge cards by keyword (houses, electronics boards, desktop PCs, drones, aircraft, rocket engines,
+   turbofans, piston engines, landing gear, walking linkages, fasteners, bearings, FDM rules and more) and adds
+   them to the prompt, so the model works from real proportions. With research on, it can also look things up;
+   only search words leave the machine.</li>
+<li><strong>Blueprint.</strong> The model plans the object: its parts, their sizes in millimetres, the materials and how the
+   parts fit together. It plans before any geometry exists, so it never invents coordinates on the fly.</li>
+<li><strong>BuildProgram.</strong> A second pass turns the blueprint into an ordered list of operations, each tagged with the
+   component it builds. The program is JSON, validated against a schema generated from the kernel's own op
+   table. When validation or the kernel fails, the errors go back to the model for up to two repair rounds.</li>
+<li><strong>Kernel.</strong> manifold3d evaluates the program into watertight solids. Each op's result is cached by a hash of
+   its inputs, so a rebuild after an edit redoes only what changed. A full build takes 10 to 60 ms.</li>
+<li><strong>Workshop.</strong> The steps play on the floor. Build step <em>k</em> shows ops 0 to <em>k</em>. An op that a later op consumes
+   disappears at that step, so every step shows the object as it stood at that moment.</li>
+</ol>
+<p>Edits work the same way. Type <em>"make the reverser doors wider"</em> and the model answers with a JSON Patch against
+the program. A patch that fails validation is dropped, and every accepted patch is a version you can step back
+to.</p>
+<h2 id="checks-and-measurements">Checks and measurements</h2>
+<p>Thirteen checks run on every build: floating parts, parts loose in a cavity, clipping, array copies, thin walls,
+rings spun about the wrong axis, radial arrays off their body, parts that should line up, rules from the
+knowledge cards, size against the blueprint, planned parts that are missing, whether the object stands, and
+roofs on buildings. A failing check goes back to the model as an edit.</p>
+<p>Mass, centre of gravity and principal inertia come from the exact solid and a density table. The status bar
+flags an assumed density; it never hides one.</p>
+<h2 id="operations">Operations</h2>
+<p>27 operations:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Operations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primitives</td>
+<td><code>box</code>, <code>cylinder</code>, <code>sphere</code>, <code>torus</code>, <code>capsule</code>, <code>extrude</code>, <code>revolve</code></td>
+</tr>
+<tr>
+<td>Builders</td>
+<td><code>loft</code>, <code>pipe</code>, <code>helix</code>, <code>gear</code> (involute teeth)</td>
+</tr>
+<tr>
+<td>Engineering</td>
+<td><code>tube</code>, <code>nozzle</code> (Rao bell from a throat radius and expansion ratio), <code>rotor</code>, <code>grille</code>, <code>wing</code> (NACA sections)</td>
+</tr>
+<tr>
+<td>Modifiers</td>
+<td><code>transform</code>, <code>array</code>, <code>smooth</code>, <code>round</code>, <code>shell</code>, <code>deform</code>, <code>hole</code> (ISO 273 clearance, tap drill or heat-set insert)</td>
+</tr>
+<tr>
+<td>Combiners</td>
+<td><code>boolean</code>, <code>hull</code>, <code>group</code></td>
+</tr>
+<tr>
+<td>Imported</td>
+<td><code>mesh</code></td>
+</tr>
+</tbody>
+</table>
+<p>A <code>recipe</code> op expands into ordinary ops when the program is checked. The first recipe,
+<code>print_in_place_hinge</code>, builds two leaves and a pin exactly the chosen clearance apart.
+<code>python -c "from replicator.llm import client; print(client.op_reference())"</code> prints every parameter.</p>
+<h2 id="modes-and-viewport">Modes and viewport</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Mode</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Build</td>
+<td>Watch the build, pick any step, change its parameters or placement, rebuild.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Dissect</td>
+<td>An exploded view: every part slides out along its own axis, with callouts that follow it.</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Reverse</td>
+<td>Import a model (<code>Ctrl+I</code>) and take it apart into pieces, repeated patterns, contacts and a likely assembly order. Each finding sits in an evidence ledger marked <em>observed</em>, <em>inferred</em> or <em>unknown</em>.</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Showcase</td>
+<td>A product stage with soft shadows, ambient occlusion, depth of field and a turntable. <em>Render</em> writes a Cycles still on the CPU.</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>Present</td>
+<td>Plays the checked explanation chapter by chapter, isolating and framing each component, read aloud when voice is on.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>X</code> cuts a section plane through the build on X, Y or Z. <code>[</code> and <code>]</code> move it, <code>Shift+X</code> keeps the other side.
+  The cut faces show flat, in the part's colour mixed with the accent.</li>
+<li><code>F1</code> to <code>F4</code> switch between perspective and three orthographic views. <code>H</code> frames everything, <code>F</code> the selection,
+  <code>W</code> shows the move gizmo, <code>D</code> measures between two points.</li>
+<li>Drag to orbit, Shift+drag to pan, Ctrl+drag, right-drag, wheel or pinch to zoom. No middle button is needed.</li>
+<li><code>Ctrl+K</code> opens Commander, a search over every action.</li>
+</ul>
+<h2 id="models">Models</h2>
+<p>Specifying, editing by sentence, naming parts and explaining need an OpenAI-compatible chat endpoint. Nothing
+else does. The built-in <code>local</code> engine reads three environment variables:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REPLICATOR_LLM_URL</code></td>
+<td><code>http://127.0.0.1:8080/v1</code> (llama.cpp server)</td>
+<td><code>http://127.0.0.1:11434/v1</code> (Ollama)</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_LLM_MODEL</code></td>
+<td><code>local</code></td>
+<td><code>qwen3:32b</code></td>
+</tr>
+<tr>
+<td><code>REPLICATOR_LLM_KEY</code></td>
+<td>unset</td>
+<td>a bearer token, if your server needs one</td>
+</tr>
+</tbody>
+</table>
+<p>A 27B to 32B model is a good start; the benchmark measures how well yours does. More engines go in
+<code>services.json</code> (<code>~/.config/Replicator/</code> on Linux, or <code>$REPLICATOR_SERVICES</code>). An API key stays in the
+environment variable the entry names, never in the file:</p>
+<pre><code class="language-json">{&quot;default_engine&quot;: &quot;lab&quot;,
+ &quot;endpoints&quot;: [{&quot;name&quot;: &quot;lab&quot;, &quot;url&quot;: &quot;http://192.168.1.40:8000/v1&quot;, &quot;model&quot;: &quot;cad-ft-7b&quot;},
+               {&quot;name&quot;: &quot;hosted&quot;, &quot;url&quot;: &quot;https://api.example.com/v1&quot;, &quot;model&quot;: &quot;big&quot;, &quot;key_env&quot;: &quot;EXAMPLE_KEY&quot;}]}
+</code></pre>
+<p><code>"constrained": true</code> on an endpoint, or <code>REPLICATOR_CONSTRAINED=1</code>, asks the server for schema-constrained JSON
+on the blueprint call. It is off by default: the published evidence found plain JSON more accurate, so measure it
+with the benchmark before you keep it on.</p>
+<p>The window draws with Qt Quick 3D. On a machine with an Intel iGPU and an NVIDIA card it draws on the iGPU, so the
+card's memory stays free for a local model. <code>REPLICATOR_GPU=any</code> turns that off, <code>REPLICATOR_GPU=igpu</code> forces it,
+and <code>--software</code> draws on the CPU.</p>
+<h2 id="agents-mcp">Agents (MCP)</h2>
+<p><code>replicator-mcp</code> (or <code>python -m replicator.mcp_server</code>) serves the workshop to any MCP client over stdio. Every
+write is validated and built before it replaces the program file, and the previous version is kept as
+<code>&lt;name&gt;.prev.json</code>. A window with the same file open reloads it, and the agent's edit lands on the timeline as one
+undo step.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>op_reference</code></td>
+<td>The op vocabulary, generated from the kernel's own table</td>
+</tr>
+<tr>
+<td><code>read_program</code>, <code>write_program</code>, <code>patch_program</code></td>
+<td>Read, create, or change by RFC 6902 JSON Patch</td>
+</tr>
+<tr>
+<td><code>build_report</code></td>
+<td>Size, mass, components and every check, for the whole build or ops 0 to <em>k</em></td>
+</tr>
+<tr>
+<td><code>export</code></td>
+<td>STEP, STL, 3MF, GLB, OBJ, DXF, URDF or MJCF</td>
+</tr>
+<tr>
+<td><code>drawing_sheet</code></td>
+<td>The A3 sheet as SVG and PNG</td>
+</tr>
+<tr>
+<td><code>specify</code>, <code>engines</code></td>
+<td>A new program from a sentence, and which engines can write it</td>
+</tr>
+<tr>
+<td><code>reverse</code></td>
+<td>Take an existing model apart into a program with its evidence ledger</td>
+</tr>
+<tr>
+<td><code>printers</code>, <code>fit_check</code>, <code>scale_for_printer</code></td>
+<td>Printer beds, fit and orientation, and a scaled copy that fits</td>
+</tr>
+</tbody>
+</table>
+<p>Set <code>REPLICATOR_MCP_ROOT</code> to keep an agent inside one folder; every tool then refuses a path outside it.</p>
+<h2 id="printing">Printing</h2>
+<ul>
+<li>Printer profiles: Bambu Lab beds from published sizes, or any custom bed, saved in <code>services.json</code>. With no
+  active printer, no export is gated.</li>
+<li>STL and 3MF export to the active printer is refused when the build does not fit. The message names each axis,
+  the millimetres over and the scale that would fit. Nothing is clipped.</li>
+<li>Fit check, orient to fit, scale to fit, and replica presets (1:1, 1:N, fit to bed, a target height).</li>
+<li><code>python -m tools.printcheck program.json --scale 0.1</code> measures overhang area, wall thickness (5th percentile and
+  minimum, from rays) and the smallest feature for each part, each part on its own bed, against FDM limits from a
+  cited source.</li>
+<li><code>python -m tools.print_job program.json</code> exports a 3MF, slices it headless with OrcaSlicer on the CPU, and
+  reports time, grams and cost from the slicer's estimates. <code>--dry-run</code> prints the command.</li>
+</ul>
+<h2 id="exports">Exports</h2>
+<ul>
+<li>STEP for CAD: faceted solids, one per connected lump, cavities kept as voids. OpenCASCADE reads every example
+  back as valid solids with the same volume.</li>
+<li>GLB with materials, OBJ, STL, 3MF (one object per part).</li>
+<li>DXF: the drawing's views at full size on separate layers for outlines, creases, section cuts and dimensions.</li>
+<li>URDF and MJCF: one link per part, with mass, centre and inertia from the exact solid. Joints are not program data
+  yet, so every link is fixed to a base.</li>
+<li>A3 drawing sheets: third-angle views, a section (a floor plan for buildings), dimensions, callouts and a parts
+  list with masses.</li>
+</ul>
+<h2 id="image-to-3d-and-blender">Image to 3D and Blender</h2>
+<p><em>File &gt; Image to 3D</em> turns a picture, or a multi-view character sheet, into a mesh through a ComfyUI you run with
+the Hunyuan3D 2.x models (<code>COMFY_URL</code>, default <code>http://127.0.0.1:8188</code>). Replicator cleans the mesh, scales it to
+millimetres and opens it in Reverse.</p>
+<p><em>Render &gt; Open in Blender</em> sends the build to Blender through a vendored copy of the mcp-for-blender add-on (pinned,
+update check off, telemetry off, listening on <code>localhost:9876</code> only): one collection per component, objects named
+by label. <em>Pull back from Blender</em> brings the edited scene into Reverse.</p>
+<h2 id="command-line-tools">Command-line tools</h2>
+<pre><code class="language-sh">python -m tools.check program.json              # validate, build, mass, checks; exit 1 on a blocking issue
+python -m tools.printcheck program.json         # printability per part
+python -m tools.print_job program.json          # slice with OrcaSlicer: time, grams, cost
+python -m tools.review program.json             # six labelled views of the real window in one image
+python -m tools.sheet program.json              # the A3 drawing sheet
+python -m tools.bench run --engine local --task all --seed 13 --trials 3
+python -m tools.bench gate                      # exit 1 when a model or prompt change scores worse
+python -m tools.corpus export programs/         # JSONL rows for training or evaluation; `verify` rebuilds each
+python -m replicator.app program.json --software --shot out/x.png [--mode dissect]   # one frame
+</code></pre>
+<p><code>--shot</code> needs a display, because Qt's <code>offscreen</code> platform cannot run Qt Quick 3D. <code>tools/shot.sh</code> takes one
+frame of the real window inside a headless gamescope, for callouts and other overlays. Frames use an empty
+<code>services.json</code>, so they never show your endpoints or paths.</p>
+<h2 id="benchmark">Benchmark</h2>
+<p><code>bench/</code> scores an engine on what it builds. Six seeded tasks (flange, circuit board, house, desk lamp, bracket,
+print-in-place hinge) change their numbers with the seed. Each result is scored by measuring the built solid and
+by the checks, and the report gives the share of runs that produce no valid build. See
+<a href="../bench/README.md">bench/README.md</a>.</p>
+<h2 id="the-buildprogram">The BuildProgram</h2>
+<p>Every view edits one JSON document. Ops run in order; placement (<code>translate</code>, <code>rotate</code>, <code>scale</code>) applies last.
+Coordinates are Y-up and right-handed, in the program's <code>units</code>.</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1, &quot;name&quot;: &quot;Mounting bracket&quot;, &quot;units&quot;: &quot;mm&quot;,
+  &quot;materials&quot;: {&quot;aluminium&quot;: {&quot;base_color&quot;: [0.8, 0.81, 0.83], &quot;metalness&quot;: 1.0, &quot;roughness&quot;: 0.45}},
+  &quot;ops&quot;: [
+    {&quot;id&quot;: &quot;plate&quot;, &quot;op&quot;: &quot;box&quot;, &quot;label&quot;: &quot;Plate&quot;, &quot;material&quot;: &quot;aluminium&quot;, &quot;params&quot;: {&quot;size&quot;: [80, 5, 40]}},
+    {&quot;id&quot;: &quot;holes&quot;, &quot;op&quot;: &quot;hole&quot;, &quot;input&quot;: &quot;plate&quot;, &quot;label&quot;: &quot;Bolt holes&quot;,
+     &quot;params&quot;: {&quot;size&quot;: &quot;M5&quot;, &quot;fit&quot;: &quot;normal&quot;, &quot;at&quot;: [[-30, 0, 0], [30, 0, 0]]}}
+  ]
+}
+</code></pre>
+<p>A saved program lives in a <code>&lt;name&gt;.replicator/</code> folder: <code>program.json</code> plus <code>history/NNNN.json</code>, one file per
+version, so an edit can be undone across sessions.</p>
+<h2 id="project-layout">Project layout</h2>
+<pre><code>replicator/
+  core/           schema, kernel and ops, checks, mass, materials, fasteners, recipes, printability, slicing,
+                  import, reverse, drawing sheets, STEP, mesh and simulator export, printers, Blender and Cycles
+  llm/            specify, repair, edit, explain and naming prompts; engines
+  knowledge/      engineering cards picked into the prompts by keyword
+  research/       optional web research (Wikipedia, your SearXNG)
+  image3d/        picture or character sheet to mesh through ComfyUI
+  qt/  qml/  shaders/   the bridge, the workspace and its shaders
+  fixtures/       example programs, shipped with the package
+  mcp_server.py   the workshop as MCP tools
+bench/  tools/    benchmark tasks and the command-line tools
+</code></pre>
+<h2 id="what-replicator-never-does">What Replicator never does</h2>
+<ul>
+<li>It never calls a model you did not name. Research is off until you turn it on, and sends only search words.</li>
+<li>It never loads a model in its own process. Cycles and the slicer run on the CPU with CUDA hidden.</li>
+<li>It never runs anything from an imported file. Archives unpack into a new folder with path, size and count checks.</li>
+<li>It never replaces your program behind your back. An edit that fails validation is dropped.</li>
+</ul>
+<p>Replicator is not a structural or fluid simulator, and its checks are geometric. It never states that a design is
+safe.</p></article></div>
+  </main>
+  <footer class="tb-wrap">
+    <div class="tb-top">
+      <div class="tb-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+        T-CRYPT / REPLICATOR
+      </div>
+      <div class="tb-links">
+        <a href="https://github.com/T-Crypt/replicator">Source</a>
+        <a href="https://github.com/T-Crypt/replicator/releases">Releases</a>
+        <a href="https://pypi.org/project/replicator-workshop/">PyPI</a>
+        <a href="https://github.com/T-Crypt/replicator/issues">Issues</a>
+        <a href="https://github.com/T-Crypt/replicator/blob/main/LICENSE">MIT licence</a>
+      </div>
+    </div>
+    <dl class="tb">
+      <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
+      <div><dt>Drawing</dt><dd>Workshop guide</dd></div>
+      <div><dt>Dwg no.</dt><dd>R-03</dd></div>
+      <div><dt>Rev</dt><dd>0.3.0</dd></div>
+      <div><dt>Scale</dt><dd>1:1</dd></div>
+      <div><dt>Sheet</dt><dd>3 of 5</dd></div>
+    </dl>
+  </footer>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>

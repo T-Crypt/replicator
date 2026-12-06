@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage · Replicator</title>
+<meta name="description" content="Install Replicator, learn the modes and keys, print a build, export it, and drive it from the command line or an agent.">
+<link rel="canonical" href="https://t-crypt.github.io/replicator/usage.html">
+<meta name="theme-color" content="#060a10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Replicator">
+<meta property="og:title" content="Usage · Replicator">
+<meta property="og:description" content="Install Replicator, learn the modes and keys, print a build, export it, and drive it from the command line or an agent.">
+<meta property="og:url" content="https://t-crypt.github.io/replicator/usage.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/T-Crypt/replicator/main/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+  <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+  <header class="head">
+    <a class="brand" href="index.html" aria-label="Replicator home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+      REPLICATOR <span class="rev">v0.3.0</span>
+    </a>
+    <button class="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="usage.html">Usage</a>
+      <a href="guide.html">Guide</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="reference.html">Reference</a>
+      <a class="gh" href="https://github.com/T-Crypt/replicator"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+<div class="doc"><aside class="toc" aria-label="On this page"><p class="t">On this page</p><ul><li><a href="#install-and-first-run">Install and first run</a></li><li><a href="#the-workspace">The workspace</a></li><li><a href="#modes-and-keys">Modes and keys</a></li><li><a href="#specifying-and-editing">Specifying and editing</a></li><li><a href="#materials">Materials</a></li><li><a href="#printing">Printing</a></li><li><a href="#exports">Exports</a></li><li><a href="#command-line">Command line</a></li><li><a href="#agents">Agents</a></li><li><a href="#models">Models</a></li><li><a href="#graphics-and-limits">Graphics and limits</a></li></ul></aside><article class="prose"><h1 id="usage">Usage</h1>
+<p>Install it, open an example, then work. Most of Replicator runs without a language model: the examples, imports, measurements, exports and printing all work on their own. A model is needed only to specify a new object, edit one by sentence, name parts or explain them.</p>
+<h2 id="install-and-first-run">Install and first run</h2>
+<pre><code class="language-sh">pipx install &quot;replicator-workshop[app,mcp]&quot;
+replicator
+</code></pre>
+<p>The <code>app</code> extra brings the Qt Quick 3D window; <code>mcp</code> brings the agent server. Python 3.11 or later. Tested on Linux with Wayland and X11. To update:</p>
+<pre><code class="language-sh">pipx upgrade replicator-workshop
+</code></pre>
+<p>The start screen lists nine examples, from a Raspberry Pi 5 at real scale to a two-bedroom house. Open one and the workshop fills: the object list on the right, the timeline along the bottom, the specify box at the bottom centre.</p>
+<h2 id="the-workspace">The workspace</h2>
+<ul>
+<li><strong>Viewport.</strong> Drag to orbit, Shift+drag to pan, Ctrl+drag, right-drag or the wheel to zoom. A one-button mouse or a trackpad can do everything.</li>
+<li><strong>Object Manager (right).</strong> Components, visibility, the material shelf, and a console that prints measurements and job progress.</li>
+<li><strong>Timeline (bottom).</strong> One step per operation. Build step <em>k</em> shows the build as it stood after operation <em>k</em>.</li>
+<li><strong>Specify box (bottom centre).</strong> Describe a new build, or an edit to the open one. <code>Ctrl+E</code> scopes an edit to the selected part.</li>
+</ul>
+<h2 id="modes-and-keys">Modes and keys</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Build mode: watch, scrub and edit the build</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Dissect mode: exploded view with callouts</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Reverse mode: take an imported model apart</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Showcase mode: product stage, turntable, Cycles stills</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>Present mode: play the checked explanation</td>
+</tr>
+<tr>
+<td><code>F11</code></td>
+<td>Focus mode: the viewport alone</td>
+</tr>
+<tr>
+<td><code>Ctrl+K</code></td>
+<td>Commander: search every action</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Space</code></td>
+<td>Play or pause the build</td>
+</tr>
+<tr>
+<td><code>Shift+Space</code></td>
+<td>Disassemble (play backward)</td>
+</tr>
+<tr>
+<td><code>Left</code> / <code>Right</code></td>
+<td>Previous / next build step</td>
+</tr>
+<tr>
+<td><code>H</code> / <code>F</code></td>
+<td>Frame everything / frame the selection</td>
+</tr>
+<tr>
+<td><code>F1</code>–<code>F4</code></td>
+<td>Perspective, top, right, front views</td>
+</tr>
+<tr>
+<td><code>W</code> / <code>D</code></td>
+<td>Move gizmo / measure two points</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>Section cut: off, X, Y, Z</td>
+</tr>
+<tr>
+<td><code>Shift+X</code></td>
+<td>Keep the other side of the cut</td>
+</tr>
+<tr>
+<td><code>[</code> / <code>]</code></td>
+<td>Move the cut plane</td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td>Colour by component</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td>Blueprint look on or off</td>
+</tr>
+<tr>
+<td><code>G</code> / <code>R</code></td>
+<td>Floor grid / reference images</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ctrl+Z</code> / <code>Ctrl+Shift+Z</code></td>
+<td>Undo / redo, one step per program version</td>
+</tr>
+<tr>
+<td><code>Ctrl+O</code> / <code>Ctrl+I</code></td>
+<td>Open a program / import a model to reverse</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+I</code></td>
+<td>Image to 3D through ComfyUI</td>
+</tr>
+<tr>
+<td><code>Ctrl+H</code></td>
+<td>Hide the selected part</td>
+</tr>
+<tr>
+<td><code>Ctrl+E</code></td>
+<td>Rework the selected part with a sentence</td>
+</tr>
+<tr>
+<td><code>Ctrl+D</code> / <code>Delete</code></td>
+<td>Duplicate / delete the selected part</td>
+</tr>
+<tr>
+<td><code>Ctrl+R</code></td>
+<td>Render a Cycles still on the CPU</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+B</code></td>
+<td>A3 blueprint sheet with dimensions and a parts list</td>
+</tr>
+<tr>
+<td><code>M</code> / <code>`</code></td>
+<td>Material shelf / console</td>
+</tr>
+<tr>
+<td><code>Ctrl+J</code> / <code>Ctrl+T</code></td>
+<td>Manager dock / timeline</td>
+</tr>
+</tbody>
+</table>
+<h2 id="specifying-and-editing">Specifying and editing</h2>
+<p>Type what you want and press Replicate. The model writes a blueprint (parts, sizes, materials), then a BuildProgram (ordered operations). Validation and the kernel run before anything reaches the screen. Errors go back to the model for up to two repair rounds.</p>
+<p>To change one part, select it and press <code>Ctrl+E</code>, then describe the change. The edit is scoped to that component's operations: a change outside the scope is refused and sent back to the model as an error. Every accepted change is a new version, so undo crosses sessions.</p>
+<p>Edits in the specify box arrive as JSON Patches. If the program changed while the model worked, the result is dropped, never merged over your work.</p>
+<h2 id="materials">Materials</h2>
+<p>The shelf has 47 presets in five groups:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metal</td>
+<td>Aluminium 7075 and 6061 finishes, steels including maraging and Cerakote, titanium Ti-6Al-4V and heat tint, Inconel 718, brass, copper, chrome, gunmetal, cast iron, gold, tungsten</td>
+</tr>
+<tr>
+<td>Polymer</td>
+<td>ABS black and white, PEEK, rubber, polycarbonate</td>
+</tr>
+<tr>
+<td>Composite</td>
+<td>Carbon fibre twill, CFRP, Kevlar</td>
+</tr>
+<tr>
+<td>Glass</td>
+<td>Clear, smoked, frosted, tinted acrylic</td>
+</tr>
+<tr>
+<td>Paint and glow</td>
+<td>Five paint colours, thermal protection tiles, and holo, ember, plasma and reactor glows</td>
+</tr>
+</tbody>
+</table>
+<p>A preset whose id contains a substance the density table knows gets a computed mass. Anything else is flagged with <code>*</code> in the status bar, never hidden.</p>
+<h2 id="printing">Printing</h2>
+<ol>
+<li>Set your printer bed in Preferences, or add a custom bed. With no active printer, exports are not gated.</li>
+<li>The STL and 3MF export is refused when the build does not fit. The message names the axis, the millimetres over and the scale that would fit. Nothing is clipped silently.</li>
+<li>Fit check, orient to fit and scale to fit are in the Print menu. A 1:50 replica is a normal case; the tools work in millimetres.</li>
+</ol>
+<p>From a checkout, measure printability and slice:</p>
+<pre><code class="language-sh">python -m tools.printcheck program.json --scale 0.1
+python -m tools.print_job program.json --scale 0.1 --price-per-kg 22
+python -m tools.print_job program.json --dry-run   # print the slicer command only
+</code></pre>
+<p><code>printcheck</code> reports overhang area, wall thickness (5th percentile and minimum, from rays) and the smallest feature for each part, each part on its own bed, against FDM limits from a cited source. It takes about 7 seconds on a PC build.</p>
+<p><code>print_job</code> exports a 3MF, slices it with OrcaSlicer on the CPU, and reads time, filament grams and cost from the slicer. It never contacts a printer.</p>
+<h2 id="exports">Exports</h2>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STEP</td>
+<td>CAD. Faceted solids, one per connected lump, cavities kept as voids; OpenCASCADE reads every example back as valid solids</td>
+</tr>
+<tr>
+<td>STL, 3MF</td>
+<td>Printing. 3MF carries one object per part</td>
+</tr>
+<tr>
+<td>GLB, OBJ</td>
+<td>Rendering and the web</td>
+</tr>
+<tr>
+<td>DXF</td>
+<td>The drawing's views at full size, on layers for outlines, creases, sections and dimensions</td>
+</tr>
+<tr>
+<td>URDF, MJCF</td>
+<td>MuJoCo and ROS. Mass, centre and inertia from the exact solid; joints are not program data yet</td>
+</tr>
+<tr>
+<td>Drawing sheet</td>
+<td>A3, third-angle views, a section or floor plan, dimensions, callouts and a parts list</td>
+</tr>
+<tr>
+<td>Blender</td>
+<td><em>Render &gt; Open in Blender</em> sends one collection per component</td>
+</tr>
+</tbody>
+</table>
+<h2 id="command-line">Command line</h2>
+<p>These tools live in a checkout of the repository.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python -m tools.check program.json</code></td>
+<td>Validate, build, measure, run every check; exit 1 on a blocking issue</td>
+</tr>
+<tr>
+<td><code>python -m tools.printcheck program.json</code></td>
+<td>Printability per part</td>
+</tr>
+<tr>
+<td><code>python -m tools.print_job program.json</code></td>
+<td>Slice with OrcaSlicer: time, grams, cost</td>
+</tr>
+<tr>
+<td><code>python -m tools.review program.json</code></td>
+<td>Six labelled views of the real window in one sheet</td>
+</tr>
+<tr>
+<td><code>python -m tools.sheet program.json</code></td>
+<td>The A3 drawing sheet</td>
+</tr>
+<tr>
+<td><code>python -m tools.bench run --engine local --task all --seed 13 --trials 3</code></td>
+<td>Score a model on six tasks</td>
+</tr>
+<tr>
+<td><code>python -m tools.bench gate</code></td>
+<td>Exit 1 when a model or prompt change scores worse</td>
+</tr>
+<tr>
+<td><code>python -m tools.corpus export programs/</code></td>
+<td>JSONL rows for training or evaluation; <code>verify</code> rebuilds each</td>
+</tr>
+<tr>
+<td><code>python -m replicator.app program.json --software --shot out.png</code></td>
+<td>One frame, for checks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="agents">Agents</h2>
+<pre><code class="language-sh">replicator-mcp
+</code></pre>
+<p>The server speaks MCP over stdio. Tools: <code>op_reference</code>, <code>read_program</code>, <code>write_program</code>, <code>patch_program</code>, <code>build_report</code>, <code>export</code>, <code>drawing_sheet</code>, <code>specify</code>, <code>engines</code>, <code>reverse</code>, <code>printers</code>, <code>fit_check</code>, <code>scale_for_printer</code>.</p>
+<p>Every write is validated and built before it replaces the program file, and the previous version is kept as <code>&lt;name&gt;.prev.json</code>. A window with the same file open reloads it, and the edit lands as one undo step. Set <code>REPLICATOR_MCP_ROOT</code> to keep an agent inside one folder; every tool then refuses a path outside it.</p>
+<h2 id="models">Models</h2>
+<p>The built-in <code>local</code> engine reads three environment variables:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REPLICATOR_LLM_URL</code></td>
+<td><code>http://127.0.0.1:8080/v1</code> (llama.cpp server)</td>
+<td><code>http://127.0.0.1:11434/v1</code> (Ollama)</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_LLM_MODEL</code></td>
+<td><code>local</code></td>
+<td><code>qwen3:32b</code></td>
+</tr>
+<tr>
+<td><code>REPLICATOR_LLM_KEY</code></td>
+<td>unset</td>
+<td>a bearer token, if your server needs one</td>
+</tr>
+</tbody>
+</table>
+<p>More engines go in <code>services.json</code> (<code>~/.config/Replicator/</code>, or <code>$REPLICATOR_SERVICES</code>). A key stays in the environment variable the entry names, never in the file:</p>
+<pre><code class="language-json">{&quot;default_engine&quot;: &quot;lab&quot;,
+ &quot;endpoints&quot;: [{&quot;name&quot;: &quot;lab&quot;, &quot;url&quot;: &quot;http://192.168.1.40:8000/v1&quot;, &quot;model&quot;: &quot;cad-ft-7b&quot;},
+               {&quot;name&quot;: &quot;hosted&quot;, &quot;url&quot;: &quot;https://api.example.com/v1&quot;, &quot;model&quot;: &quot;big&quot;, &quot;key_env&quot;: &quot;EXAMPLE_KEY&quot;}]}
+</code></pre>
+<p><code>"constrained": true</code> on an endpoint, or <code>REPLICATOR_CONSTRAINED=1</code>, asks the server for schema-constrained JSON on the blueprint call. It is off by default: the published evidence found plain JSON more accurate, so measure it with the benchmark before keeping it on.</p>
+<h2 id="graphics-and-limits">Graphics and limits</h2>
+<p>The window draws on the Intel iGPU when an NVIDIA card is present, so the card's memory stays free for a local model. <code>REPLICATOR_GPU=any</code> turns that off; <code>REPLICATOR_GPU=igpu</code> forces it; <code>--software</code> draws on the CPU with Mesa llvmpipe.</p>
+<p>Rebuilds take 10 to 60 ms because each operation is cached by a hash of its inputs. Cycles stills and slicing run on the CPU with CUDA hidden.</p>
+<p>Known limits: no fluid or structural simulation; STEP is tested on one SolidWorks part, not yet on large assemblies; <code>round</code> erodes then regrows, so features thinner than twice its radius vanish and the kernel says so; joints are not program data, so exported simulator links are fixed to a base.</p></article></div>
+  </main>
+  <footer class="tb-wrap">
+    <div class="tb-top">
+      <div class="tb-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+        T-CRYPT / REPLICATOR
+      </div>
+      <div class="tb-links">
+        <a href="https://github.com/T-Crypt/replicator">Source</a>
+        <a href="https://github.com/T-Crypt/replicator/releases">Releases</a>
+        <a href="https://pypi.org/project/replicator-workshop/">PyPI</a>
+        <a href="https://github.com/T-Crypt/replicator/issues">Issues</a>
+        <a href="https://github.com/T-Crypt/replicator/blob/main/LICENSE">MIT licence</a>
+      </div>
+    </div>
+    <dl class="tb">
+      <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
+      <div><dt>Drawing</dt><dd>Usage notes</dd></div>
+      <div><dt>Dwg no.</dt><dd>R-02</dd></div>
+      <div><dt>Rev</dt><dd>0.3.0</dd></div>
+      <div><dt>Scale</dt><dd>1:1</dd></div>
+      <div><dt>Sheet</dt><dd>2 of 5</dd></div>
+    </dl>
+  </footer>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>

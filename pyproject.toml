@@ -46,6 +46,7 @@ replicator = "replicator.app:main"
 replicator-mcp = "replicator.mcp_server:main"
 
 [project.urls]
+Homepage = "https://t-crypt.github.io/replicator/"
 Source = "https://github.com/T-Crypt/replicator"
 Issues = "https://github.com/T-Crypt/replicator/issues"
 Roadmap = "https://github.com/T-Crypt/replicator/blob/main/docs/ROADMAP.md"

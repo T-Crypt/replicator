@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · Replicator</title>
+<meta name="description" content="The operation catalogue, material presets, import formats, MCP tools and the BuildProgram schema.">
+<link rel="canonical" href="https://t-crypt.github.io/replicator/reference.html">
+<meta name="theme-color" content="#060a10">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Replicator">
+<meta property="og:title" content="Reference · Replicator">
+<meta property="og:description" content="The operation catalogue, material presets, import formats, MCP tools and the BuildProgram schema.">
+<meta property="og:url" content="https://t-crypt.github.io/replicator/reference.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/T-Crypt/replicator/main/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+  <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+  <header class="head">
+    <a class="brand" href="index.html" aria-label="Replicator home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+      REPLICATOR <span class="rev">v0.3.0</span>
+    </a>
+    <button class="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="usage.html">Usage</a>
+      <a href="guide.html">Guide</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="reference.html">Reference</a>
+      <a class="gh" href="https://github.com/T-Crypt/replicator"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+<div class="doc"><aside class="toc" aria-label="On this page"><p class="t">On this page</p><ul><li><a href="#buildprogram">BuildProgram</a></li><li><a href="#operations">Operations</a></li><li><a href="#materials">Materials</a></li><li><a href="#import-formats">Import formats</a></li><li><a href="#exports">Exports</a></li><li><a href="#command-line-tools">Command-line tools</a></li><li><a href="#mcp-tools">MCP tools</a></li><li><a href="#environment">Environment</a></li><li><a href="#fixed-limits">Fixed limits</a></li><li><a href="#files-on-disk">Files on disk</a></li></ul></aside><article class="prose"><h1 id="reference">Reference</h1>
+<p>The tables behind the workshop. Everything here is generated from, or checked against, the kernel and its op table; <code>python -c "from replicator.llm import client; print(client.op_reference())"</code> prints the live list.</p>
+<h2 id="buildprogram">BuildProgram</h2>
+<p>One JSON document is the whole model. Operations run in order; placement applies last. Coordinates are Y-up, right-handed, in the program's units (millimetres by default).</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1, &quot;name&quot;: &quot;Mounting bracket&quot;, &quot;units&quot;: &quot;mm&quot;,
+  &quot;materials&quot;: {&quot;aluminium&quot;: {&quot;base_color&quot;: [0.8, 0.81, 0.83], &quot;metalness&quot;: 1.0, &quot;roughness&quot;: 0.45}},
+  &quot;ops&quot;: [
+    {&quot;id&quot;: &quot;plate&quot;, &quot;op&quot;: &quot;box&quot;, &quot;label&quot;: &quot;Plate&quot;, &quot;material&quot;: &quot;aluminium&quot;, &quot;params&quot;: {&quot;size&quot;: [80, 5, 40]}},
+    {&quot;id&quot;: &quot;holes&quot;, &quot;op&quot;: &quot;hole&quot;, &quot;input&quot;: &quot;plate&quot;, &quot;label&quot;: &quot;Bolt holes&quot;,
+     &quot;params&quot;: {&quot;size&quot;: &quot;M5&quot;, &quot;fit&quot;: &quot;normal&quot;, &quot;at&quot;: [[-30, 0, 0], [30, 0, 0]]}}
+  ]
+}
+</code></pre>
+<ul>
+<li><code>component</code> groups operations into a part that the object list, checks, mass, explode and Blender collections all use.</li>
+<li>An op consumed by a later op disappears; only leaves are visible.</li>
+<li>Axisymmetric ops (<code>cylinder</code>, <code>tube</code>, <code>torus</code>, <code>nozzle</code>, <code>rotor</code>, <code>revolve</code>) spin around Y. On a body lying along Z, give them <code>"rotate": [90, 0, 0]</code>.</li>
+<li>A saved program lives in <code>&lt;name&gt;.replicator/program.json</code> with <code>history/NNNN.json</code>, one file per version.</li>
+</ul>
+<h2 id="operations">Operations</h2>
+<p>16 primitives and builders, 7 modifiers, 3 combiners, and one recipe. Modifiers take one input; combiners take two or more.</p>
+<table>
+<thead>
+<tr>
+<th>Op</th>
+<th>Required</th>
+<th>What it builds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box</code></td>
+<td><code>size</code></td>
+<td>Rectangular block</td>
+</tr>
+<tr>
+<td><code>cylinder</code></td>
+<td><code>height</code>, <code>radius</code></td>
+<td>Cylinder, optionally tapered with <code>radius_top</code></td>
+</tr>
+<tr>
+<td><code>sphere</code></td>
+<td><code>radius</code></td>
+<td>Sphere</td>
+</tr>
+<tr>
+<td><code>torus</code></td>
+<td><code>major_radius</code>, <code>minor_radius</code></td>
+<td>Ring</td>
+</tr>
+<tr>
+<td><code>capsule</code></td>
+<td><code>height</code>, <code>radius</code></td>
+<td>Cylinder with round ends</td>
+</tr>
+<tr>
+<td><code>extrude</code></td>
+<td><code>height</code>, <code>points</code></td>
+<td>Profile pulled up, with optional holes, twist and top scale</td>
+</tr>
+<tr>
+<td><code>revolve</code></td>
+<td><code>points</code></td>
+<td>Profile spun around Y, full or by degrees</td>
+</tr>
+<tr>
+<td><code>loft</code></td>
+<td><code>sections</code></td>
+<td>Surface through a list of cross-sections</td>
+</tr>
+<tr>
+<td><code>pipe</code></td>
+<td><code>path</code>, <code>radius</code></td>
+<td>Tube along a 3D path</td>
+</tr>
+<tr>
+<td><code>helix</code></td>
+<td><code>pitch</code>, <code>radius</code>, <code>turns</code>, <code>wire_radius</code></td>
+<td>Coil</td>
+</tr>
+<tr>
+<td><code>gear</code></td>
+<td><code>module</code>, <code>teeth</code>, <code>thickness</code></td>
+<td>Involute gear, optional bore and pressure angle</td>
+</tr>
+<tr>
+<td><code>tube</code></td>
+<td><code>height</code>, <code>radius</code>, <code>wall</code></td>
+<td>Hollow cylinder</td>
+</tr>
+<tr>
+<td><code>nozzle</code></td>
+<td><code>throat_radius</code>, <code>expansion_ratio</code></td>
+<td>Rao bell: chamber, throat and bell from the formula</td>
+</tr>
+<tr>
+<td><code>rotor</code></td>
+<td><code>hub_radius</code>, <code>tip_radius</code>, <code>chord</code></td>
+<td>Bladed rotor, optional twist, pitch and blade count</td>
+</tr>
+<tr>
+<td><code>grille</code></td>
+<td><code>size</code>, <code>hole_size</code></td>
+<td>Perforated panel</td>
+</tr>
+<tr>
+<td><code>wing</code></td>
+<td><code>root_chord</code>, <code>span</code></td>
+<td>NACA-section wing, optional sweep, dihedral and tip chord</td>
+</tr>
+<tr>
+<td><code>transform</code></td>
+<td>none</td>
+<td>Move, rotate and scale one input</td>
+</tr>
+<tr>
+<td><code>array</code></td>
+<td><code>count</code>, <code>mode</code></td>
+<td>Linear, radial or mirrored copies</td>
+</tr>
+<tr>
+<td><code>smooth</code></td>
+<td>none</td>
+<td>Subdivide, keeping sharp edges above an angle</td>
+</tr>
+<tr>
+<td><code>round</code></td>
+<td><code>radius</code></td>
+<td>Round edges; features thinner than twice the radius vanish</td>
+</tr>
+<tr>
+<td><code>shell</code></td>
+<td><code>thickness</code></td>
+<td>Hollow a solid with an even wall</td>
+</tr>
+<tr>
+<td><code>deform</code></td>
+<td><code>mode</code>, <code>amount</code></td>
+<td>Bend, twist or taper</td>
+</tr>
+<tr>
+<td><code>hole</code></td>
+<td><code>size</code>, <code>at</code></td>
+<td>ISO 273 clearance, tap drill or heat-set insert, at points or a grid</td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td><code>mode</code></td>
+<td>Union, difference or intersection of two or more inputs</td>
+</tr>
+<tr>
+<td><code>hull</code></td>
+<td>none</td>
+<td>Convex hull of the inputs</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>none</td>
+<td>Group inputs without combining their geometry</td>
+</tr>
+<tr>
+<td><code>recipe</code></td>
+<td><code>recipe</code></td>
+<td>Expands into ordinary ops at check time</td>
+</tr>
+</tbody>
+</table>
+<p>The one recipe, <code>print_in_place_hinge</code>, takes <code>length</code> and optional <code>leaf_width</code> (15), <code>thickness</code> (3), <code>clearance</code> (0.4) and <code>knuckles</code> (5).</p>
+<h2 id="materials">Materials</h2>
+<p>47 presets in five groups. A preset id that names a substance in the density table gets a computed mass; any other mass is flagged.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Preset ids</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metal</td>
+<td><code>aluminium_7075</code>, <code>aluminium_7075_black</code>, <code>brushed_aluminium</code>, <code>anodised_blue</code>, <code>anodised_red</code>, <code>steel</code>, <code>steel_cerakote_black</code>, <code>steel_cerakote_fde</code>, <code>steel_maraging</code>, <code>titanium</code>, <code>titanium_blasted</code>, <code>titanium_heat_tint</code>, <code>titanium_ti6al4v</code>, <code>inconel_718</code>, <code>inconel_heat</code>, <code>brass</code>, <code>copper</code>, <code>chrome</code>, <code>gunmetal</code>, <code>cast_iron</code>, <code>gold</code>, <code>tungsten</code></td>
+</tr>
+<tr>
+<td>Polymer</td>
+<td><code>abs_black</code>, <code>abs_white</code>, <code>peek</code>, <code>rubber</code>, <code>polycarbonate_clear</code></td>
+</tr>
+<tr>
+<td>Composite</td>
+<td><code>carbon_fibre</code>, <code>carbon_cfrp_twill</code>, <code>kevlar</code></td>
+</tr>
+<tr>
+<td>Glass</td>
+<td><code>glass_clear</code>, <code>glass_smoked</code>, <code>glass_frosted</code>, <code>acrylic_tinted_blue</code></td>
+</tr>
+<tr>
+<td>Paint and glow</td>
+<td><code>paint_white</code>, <code>paint_blue</code>, <code>paint_green</code>, <code>paint_orange</code>, <code>paint_red</code>, <code>paint_yellow</code>, <code>ceramic</code>, <code>clay</code>, <code>tps_tile</code>, <code>glow_holo</code>, <code>glow_ember</code>, <code>glow_plasma</code>, <code>glow_reactor</code></td>
+</tr>
+</tbody>
+</table>
+<p>A material entry carries <code>base_color</code> (linear RGB), <code>metalness</code>, <code>roughness</code>, and optional <code>clearcoat</code>. Glass presets also carry transmission and thickness. GLB export writes the PBR values; clear coat is a live-view and Cycles feature only.</p>
+<h2 id="import-formats">Import formats</h2>
+<p>24 extensions, four routes. Archives unpack into a new folder with path, size and count checks, and are never executed.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Extensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mesh</td>
+<td><code>.glb .gltf .obj .ply .stl .3mf .off .dae</code></td>
+</tr>
+<tr>
+<td>CAD</td>
+<td><code>.step .stp .iges .igs .3dxml .abc</code></td>
+</tr>
+<tr>
+<td>Blender</td>
+<td><code>.blend .fbx .usd .usda .usdc .usdz</code></td>
+</tr>
+<tr>
+<td>Archive</td>
+<td><code>.zip .tar .tgz .gz</code></td>
+</tr>
+</tbody>
+</table>
+<p>STL and 3MF are treated as Z-up. Everything is normalised to Y-up and millimetres.</p>
+<h2 id="exports">Exports</h2>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STEP</td>
+<td>Faceted solids, one per connected lump, cavities as voids</td>
+</tr>
+<tr>
+<td>STL</td>
+<td>One mesh, print orientation</td>
+</tr>
+<tr>
+<td>3MF</td>
+<td>One object per part</td>
+</tr>
+<tr>
+<td>GLB, OBJ</td>
+<td>Triangle meshes with PBR materials</td>
+</tr>
+<tr>
+<td>DXF</td>
+<td>Drawing views at 1:1, layers OUTLINE, EDGES, SECTION, DIMS, TEXT</td>
+</tr>
+<tr>
+<td>URDF, MJCF</td>
+<td>One link per part, mass and inertia from the solid, links fixed to a base</td>
+</tr>
+<tr>
+<td>Drawing sheet</td>
+<td>A3 SVG and PNG: third-angle views, section, dimensions, callouts, parts list</td>
+</tr>
+<tr>
+<td>Blender</td>
+<td>One collection per component, objects named by label, <code>replicator_id</code> and <code>replicator_component</code> properties</td>
+</tr>
+</tbody>
+</table>
+<h2 id="command-line-tools">Command-line tools</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python -m tools.check program.json</code></td>
+<td>Exit 1 on a blocking issue</td>
+</tr>
+<tr>
+<td><code>python -m tools.printcheck program.json --scale 0.1 [--json]</code></td>
+<td>Overhang, wall p05 and minimum, smallest feature</td>
+</tr>
+<tr>
+<td><code>python -m tools.print_job program.json [--scale] [--slicer] [--settings] [--filament] [--price-per-kg] [--rate-per-hour] [--dry-run]</code></td>
+<td>OrcaSlicer on the CPU</td>
+</tr>
+<tr>
+<td><code>python -m tools.review program.json --out sheet.png</code></td>
+<td>Six labelled views of the real window</td>
+</tr>
+<tr>
+<td><code>python -m tools.sheet program.json</code></td>
+<td>The A3 sheet</td>
+</tr>
+<tr>
+<td><code>python -m tools.bench run --engine local --task all --seed 13 --trials 3</code></td>
+<td>Seeded benchmark</td>
+</tr>
+<tr>
+<td><code>python -m tools.bench gate</code></td>
+<td>Exit 1 on a regression</td>
+</tr>
+<tr>
+<td><code>python -m tools.corpus export programs/</code></td>
+<td>JSONL corpus; <code>verify</code> rebuilds every row</td>
+</tr>
+<tr>
+<td><code>python -m replicator.app program.json --software --shot out.png [--mode] [--step] [--size] [--cue]</code></td>
+<td>One frame for checks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mcp-tools">MCP tools</h2>
+<p><code>replicator-mcp</code> serves these over stdio. Every write is validated and built before it lands.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>op_reference</code></td>
+<td>The operation vocabulary from the kernel's table</td>
+</tr>
+<tr>
+<td><code>read_program</code></td>
+<td>Read a program file</td>
+</tr>
+<tr>
+<td><code>write_program</code></td>
+<td>Create or replace a program</td>
+</tr>
+<tr>
+<td><code>patch_program</code></td>
+<td>Apply an RFC 6902 JSON Patch</td>
+</tr>
+<tr>
+<td><code>build_report</code></td>
+<td>Size, mass, components and every check, whole build or to step <em>k</em></td>
+</tr>
+<tr>
+<td><code>export</code></td>
+<td>STEP, STL, 3MF, GLB, OBJ, DXF, URDF or MJCF</td>
+</tr>
+<tr>
+<td><code>drawing_sheet</code></td>
+<td>The A3 sheet as SVG and PNG</td>
+</tr>
+<tr>
+<td><code>specify</code></td>
+<td>A new program from a sentence</td>
+</tr>
+<tr>
+<td><code>engines</code></td>
+<td>Which endpoints can write a program</td>
+</tr>
+<tr>
+<td><code>reverse</code></td>
+<td>A mesh into a program with its evidence ledger</td>
+</tr>
+<tr>
+<td><code>printers</code></td>
+<td>Known beds and saved profiles</td>
+</tr>
+<tr>
+<td><code>fit_check</code></td>
+<td>Fit and orientation against a bed</td>
+</tr>
+<tr>
+<td><code>scale_for_printer</code></td>
+<td>A scaled copy that fits</td>
+</tr>
+</tbody>
+</table>
+<p><code>REPLICATOR_MCP_ROOT</code> confines every tool to one folder. The previous file is kept as <code>&lt;name&gt;.prev.json</code>; a window with the file open reloads it and keeps one undo step.</p>
+<h2 id="environment">Environment</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REPLICATOR_LLM_URL</code></td>
+<td><code>http://127.0.0.1:8080/v1</code></td>
+<td>Local engine endpoint</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_LLM_MODEL</code></td>
+<td><code>local</code></td>
+<td>Model name</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_LLM_KEY</code></td>
+<td>unset</td>
+<td>Bearer token for the local engine</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_SERVICES</code></td>
+<td><code>~/.config/Replicator/services.json</code></td>
+<td>Endpoint and printer file</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_CONSTRAINED</code></td>
+<td>off</td>
+<td>Ask for schema-constrained JSON on the blueprint call</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_GPU</code></td>
+<td><code>auto</code></td>
+<td><code>igpu</code>, <code>any</code>, or <code>auto</code></td>
+</tr>
+<tr>
+<td><code>REPLICATOR_MCP_ROOT</code></td>
+<td>unset</td>
+<td>Confine MCP tools to a folder</td>
+</tr>
+<tr>
+<td><code>REPLICATOR_SLICER</code></td>
+<td>PATH</td>
+<td>OrcaSlicer binary for <code>print_job</code></td>
+</tr>
+<tr>
+<td><code>COMFY_URL</code></td>
+<td><code>http://127.0.0.1:8188</code></td>
+<td>ComfyUI for Image to 3D</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fixed-limits">Fixed limits</h2>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repair rounds for a program or an edit</td>
+<td>2 after the first answer</td>
+</tr>
+<tr>
+<td>Archive entries</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>Archive unpacked size</td>
+<td>2 GB</td>
+</tr>
+<tr>
+<td>Primitives, modifiers, combiners, recipes</td>
+<td>16, 7, 3, 1</td>
+</tr>
+<tr>
+<td>Checks on every build</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Import formats</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Material presets</td>
+<td>47</td>
+</tr>
+</tbody>
+</table>
+<h2 id="files-on-disk">Files on disk</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.config/Replicator/services.json</code></td>
+<td>Endpoints, keys by variable name, printers (mode 600)</td>
+</tr>
+<tr>
+<td><code>~/.config/Replicator/Replicator.conf</code></td>
+<td>Theme, accent, density, motion</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;.replicator/program.json</code></td>
+<td>The build</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;.replicator/history/NNNN.json</code></td>
+<td>One file per version</td>
+</tr>
+<tr>
+<td><code>out/</code></td>
+<td>Exports, stills, slicer jobs</td>
+</tr>
+</tbody>
+</table></article></div>
+  </main>
+  <footer class="tb-wrap">
+    <div class="tb-top">
+      <div class="tb-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
+        T-CRYPT / REPLICATOR
+      </div>
+      <div class="tb-links">
+        <a href="https://github.com/T-Crypt/replicator">Source</a>
+        <a href="https://github.com/T-Crypt/replicator/releases">Releases</a>
+        <a href="https://pypi.org/project/replicator-workshop/">PyPI</a>
+        <a href="https://github.com/T-Crypt/replicator/issues">Issues</a>
+        <a href="https://github.com/T-Crypt/replicator/blob/main/LICENSE">MIT licence</a>
+      </div>
+    </div>
+    <dl class="tb">
+      <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
+      <div><dt>Drawing</dt><dd>Data sheets</dd></div>
+      <div><dt>Dwg no.</dt><dd>R-05</dd></div>
+      <div><dt>Rev</dt><dd>0.3.0</dd></div>
+      <div><dt>Scale</dt><dd>1:1</dd></div>
+      <div><dt>Sheet</dt><dd>5 of 5</dd></div>
+    </dl>
+  </footer>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
