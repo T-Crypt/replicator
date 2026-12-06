@@ -17,6 +17,9 @@ python -m tools.check path/to/program.json                      # validate, buil
 python -m replicator.app replicator/fixtures/rocket_engine.json --software \
     --shot out/x.png [--mode build|dissect|reverse|showcase|present] [--ui materials|commander|preferences]
 python -m tools.review path/to/program.json --out out/review.png   # 6 labelled views (hero, front, dissect, sections, showcase)
+python -m tools.printcheck path/to/program.json [--scale 0.1]  # overhang, wall thickness, small features per part
+python -m tools.print_job path/to/program.json --dry-run        # OrcaSlicer headless: time, grams, cost
+python -m tools.bench gate --out bench/results                  # exit 1 if a model or prompt change scores worse
 python -m tools.rocket_fixture                                  # regenerate the reference rocket engine
 replicator [program.json | model.glb | bundle.zip]              # the real window
 ```
@@ -101,6 +104,9 @@ takes one frame of the real window in a headless gamescope. Shots and recordings
   (`name: (required, optional, _wrap_builder(fn))`), a paragraph in `llm/prompts/program.md`, a `bridge.addPrimitive`
   default and a `Create` action in `Main.qml`. The schema and validation pick it up automatically.
 - **A critic check:** a function `(Build) -> list[Issue]` added to `CHECKS`. `fix` only for defects a model can repair.
+- **A recipe:** an entry in `core/recipes.py` `RECIPES` (`name: (required, defaults, expand)`) returning
+  ordinary ops; `program.check` expands `{"op": "recipe"}` before validation. A line in `llm/prompts/program.md`
+  and a test that measures the result (the hinge test checks `min_gap` equals the clearance).
 - **A knowledge card:** `replicator/knowledge/<topic>.md` with `title:` and `keywords:` front matter, under 1k tokens,
   real numbers only, and a pick assertion in `tests/test_accuracy.py`.
 - **A material:** a `PRESETS` row whose id contains a substance word `physics.DENSITY` knows (`titanium_...`,

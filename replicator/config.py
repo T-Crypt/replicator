@@ -13,7 +13,7 @@ Everything here is off until the operator turns it on in Preferences:
   printers     list   saved printer profiles: catalog ids ("bambu_x1c", ...) or custom dicts
                       {"id", "name", "vendor", "bed_x", "bed_y", "height", "nozzle", "margin", "transport"} (core/printers.py)
   active_printer str  the id of the printer prints are gated on; empty = no printer (exports stay printer-less)
-  endpoints    list   more model engines, each {"name", "url", "model", "key_env"}: any OpenAI-compatible server
+  endpoints    list   more model engines, each {"name", "url", "model", "key_env", optional "constrained"}: any OpenAI-compatible server
                       (a lab's checkpoint on vLLM, Ollama, a hosted API). key_env names the environment variable that
                       holds the API key; the key itself never goes in this file. Example:
                       {"name": "lab-ft", "url": "http://192.168.1.40:8000/v1", "model": "cad-ft-7b", "key_env": ""}
