@@ -22,6 +22,7 @@ python -m tools.print_job path/to/program.json --dry-run        # OrcaSlicer hea
 python -m tools.bench gate --out bench/results                  # exit 1 if a model or prompt change scores worse
 python -m tools.rocket_fixture                                  # regenerate the reference rocket engine
 replicator [program.json | model.glb | bundle.zip]              # the real window
+.venv/bin/python -m tools.build_site                            # rebuild site/ after site_src/ or docs/GUIDE.md
 ```
 
 `--shot` needs a display (a Wayland or X11 session): Qt's `offscreen` platform cannot run Quick3D. Look at every shot you take; a shot is the only proof a QML change works.
@@ -50,6 +51,7 @@ takes one frame of the real window in a headless gamescope. Shots and recordings
 | `replicator/llm/client.py`, `llm/prompts/*.md` | specify (`client.dream`: blueprint, program, repair, critique round), edit (optionally scoped), naming, explain; `engines()` = built-ins plus `endpoints` from services.json |
 | `replicator/qt/bridge.py` | the `studio` QObject: every property and slot QML uses |
 | `replicator/qml/Main.qml` | layout, workspace state and the `actions` registry (menus, shortcuts, right-click menus, Commander) |
+| `site_src/`, `site/`, `tools/build_site.py` | the GitHub Pages site: page sources, the built site Pages serves, and the builder (the guide page is rendered from `docs/GUIDE.md`) |
 | `replicator/qml/panels/`, `replicator/qml/viewport/`, `replicator/qml/Replicator/UI/` | one file per panel; the 3D view; design tokens and controls |
 | `replicator/fixtures/` | example programs, each passes `tools.check` (the start screen lists them). `rocket_engine.json` is the accuracy reference; failing cases live in `tests/data/` (`turbofan_bad.json`) |
 
