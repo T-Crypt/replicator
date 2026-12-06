@@ -431,9 +431,10 @@ def _register_extensions() -> None:
     from . import ops_advanced, ops_engineering
     from .program import register
     prims = {**ops_advanced.PRIMITIVES, **ops_engineering.PRIMITIVES}
-    register(prims, ops_advanced.MODIFIERS)
+    mods = {**ops_advanced.MODIFIERS, **ops_engineering.MODIFIERS}
+    register(prims, mods)
     EXT_PRIMITIVES.update(prims)
-    EXT_MODIFIERS.update(ops_advanced.MODIFIERS)
+    EXT_MODIFIERS.update(mods)
 
 
 _register_extensions()

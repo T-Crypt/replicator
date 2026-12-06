@@ -52,6 +52,11 @@ GEOMETRY CONVENTIONS (follow exactly)
 - hull: convex hull of the inputs (fairings, blended bodies). group: keep inputs together, no CSG.
 - smooth: subdivision ("levels" 1-3); use on organic or car-body shapes. round: rounds every edge by "radius" (keeps the size; features thinner than 2x radius vanish)
   shell: hollows a solid with an even wall ("thickness").
+- hole: cuts metric screw holes into its "input". "size" ("M2" to "M12") and "at" (a list of [x, y, z] points on
+  the part); optional "fit" (close | normal | loose for a bolt passing through, tap for a threaded hole, insert for a
+  heat-set insert), "axis" (y default; x, z, or -y to drill from below), "depth" (a blind hole from the point into
+  the part; leave it out for a through hole), "allowance" (add 0.2 for a 3D printed hole). The code takes the
+  diameter from the ISO 273 and insert tables: never type a hole diameter, and never cut screw holes with a cylinder.
 - An op used as an input disappears from the scene; the result takes its place. Only ops nobody consumes are
   visible at the end, so every visible part is a leaf.
 - Bodies that house other parts MUST be hollow (a revolve with an inner wall, a "shell", or a boolean difference),

@@ -210,6 +210,59 @@ def _build_grille(p: dict) -> Manifold:
     return plate - Manifold.batch_boolean(holes, OpType.Add)
 
 
+_AXES = {"x": (0, 1), "y": (1, 1), "z": (2, 1), "-x": (0, -1), "-y": (1, -1), "-z": (2, -1)}
+
+
+def _build_hole(p: dict, m: Manifold) -> Manifold:
+    """Cut metric screw holes into the input. The diameter comes from core/fasteners.py (ISO 273 clearance, tap
+    drill or heat-set insert), never from the model. `at` lists world points; a hole runs along `axis` through the
+    whole part, or `depth` mm from the point into the part (toward -axis) for a blind hole."""
+    from . import fasteners
+    try:
+        d = fasteners.diameter(p["size"], str(p.get("fit", "normal")), float(p.get("allowance", 0.0)))
+    except ValueError as e:
+        raise _err(f"hole: {e}")
+    axis = str(p.get("axis", "y")).lower()
+    if axis not in _AXES:
+        raise _err(f"hole axis must be one of {', '.join(_AXES)}")
+    k, sign = _AXES[axis]
+    pts = p["at"]
+    if not isinstance(pts, list) or not pts or not isinstance(pts[0], (list, tuple)):
+        pts = [pts]
+    if len(pts) > 200:
+        raise _err("hole: at most 200 holes per op")
+    lo, hi = np.array(m.bounding_box()[:3]), np.array(m.bounding_box()[3:])
+    segs = _optional_int(p, "segments", 32, 8, 128, "hole")
+    cutters = []
+    for pt in pts:
+        c = np.array([float(v) for v in pt][:3])
+        if c.size != 3:
+            raise _err("hole: each point in at is [x, y, z]")
+        if "depth" in p:
+            depth = _positive_float(p, "depth", "hole")
+            a, b = c[k] - sign * depth, c[k] + sign * 0.01     # from the surface point into the part
+        else:
+            a, b = lo[k] - 1.0, hi[k] + 1.0
+        length = abs(b - a)
+        cyl = Manifold.cylinder(length, d / 2, d / 2, segs)    # along +Z from 0
+        start = min(a, b)
+        if k == 0:
+            cyl = cyl.rotate((0, 90, 0))
+        elif k == 1:
+            cyl = cyl.rotate((-90, 0, 0))
+        offset = c.copy()
+        offset[k] = start
+        cutters.append(cyl.translate(offset.tolist()))
+    out = m - Manifold.batch_boolean(cutters, OpType.Add)
+    if abs(out.volume() - m.volume()) < 1e-6:
+        raise _err("hole: no point in at touches the part; give points on or inside it")
+    return out
+
+
+MODIFIERS = {
+    "hole": ({"size", "at"}, {"fit", "axis", "depth", "allowance", "segments"}, _wrap_builder(_build_hole)),
+}
+
 PRIMITIVES = {
     "tube": ({"height", "radius", "wall"}, {"radius_top", "segments", "center"}, _wrap_builder(_build_tube)),
     "nozzle": ({"throat_radius", "expansion_ratio"},
