@@ -92,6 +92,7 @@ def run(engine: str, task: str, seed: int, trials: int, out: Path) -> int:
                 "seed": trial_seed,
                 "engine": engine,
                 "model": model,
+                "constrained": client.constrained(engine),   # FR-AI-4 is opt-in: keep its effect measurable
                 "commit": commit,
                 "prompt": inst.prompt,
                 "score": result["score"],

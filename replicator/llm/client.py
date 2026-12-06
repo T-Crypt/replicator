@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextvars
 import json
 import re
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -57,7 +58,44 @@ def default_engine() -> str:
     return name if name and name in engines() else "local"
 
 
-def chat(messages: list[dict], engine: str = "", max_tokens: int = 14000, timeout: int = 900) -> str:
+# FR-AI-4, opt-in only. The 2026-12-05 research (TOON vs JSON, arXiv 2603.03306) found plain JSON generation
+# more accurate than constrained decoding, which mainly saves tokens and hurt some models; so it is off by
+# default, limited to the small blueprint call, and recorded on every benchmark row so its effect is measured
+# (`tools.bench gate`) before anyone turns it on for good.
+BLUEPRINT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string"}, "summary": {"type": "string"}, "style": {"type": "string"},
+        "dimensions": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "parts": {"type": "array", "minItems": 1, "maxItems": 40, "items": {
+            "type": "object",
+            "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "shape": {"type": "string"},
+                           "size": {"type": "string"}, "position": {"type": "string"},
+                           "material": {"type": "string"}, "count": {"type": "integer", "minimum": 1}},
+            "required": ["name", "shape", "size", "position", "material"]}},
+        "callouts": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["title", "dimensions", "parts"],
+}
+
+
+def constrained(engine: str) -> bool:
+    """Constrained decoding for this engine: REPLICATOR_CONSTRAINED=1, or `"constrained": true` on its endpoint
+    in services.json. Off by default."""
+    import os
+    from .. import config
+    if os.environ.get("REPLICATOR_CONSTRAINED", "") in ("1", "true", "yes"):
+        return True
+    for e in config.load().get("endpoints", []):
+        if isinstance(e, dict) and e.get("name") == engine:
+            return bool(e.get("constrained", False))
+    return False
+
+
+def chat(messages: list[dict], engine: str = "", max_tokens: int = 14000, timeout: int = 900,
+         schema: dict | None = None) -> str:
+    """One chat completion. `schema` asks the server for schema-constrained JSON (the OpenAI wrapper form, which
+    llama.cpp's server, vLLM and OpenAI accept); a server that rejects it gets the same request without it."""
     engine = engine or default_engine()
     known = engines()
     if engine not in known:
@@ -79,9 +117,20 @@ def chat(messages: list[dict], engine: str = "", max_tokens: int = 14000, timeou
             raise ValueError(f"engine {engine!r} needs an API key in ${key_env}, which is not set")
         if key:
             headers["Authorization"] = f"Bearer {key}"
+    if schema is not None:
+        body["response_format"] = {"type": "json_schema",
+                                   "json_schema": {"name": "reply", "strict": True, "schema": schema}}
     req = urllib.request.Request(url, json.dumps(body).encode(), headers)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        data = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        if schema is None or e.code not in (400, 422):
+            raise
+        body.pop("response_format")                      # this server cannot constrain: ask the plain way
+        req = urllib.request.Request(url, json.dumps(body).encode(), headers)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.load(r)
     return data["choices"][0]["message"]["content"] or ""
 
 
@@ -318,8 +367,11 @@ def dream(prompt: str, engine: str = "", log=print, sources: list | None = None)
     if notes:
         log("knowledge: " + ", ".join(c.title for c in knowledge.pick(prompt)))
     bmsgs = [{"role": "user", "content": _prompt("blueprint", REQUEST=prompt, REFERENCES=refs, KNOWLEDGE=notes)}]
+    schema = BLUEPRINT_SCHEMA if constrained(engine) else None
+    if schema:
+        log("blueprint: constrained decoding on (FR-AI-4, opt-in)")
     for rnd in range(REPAIR_ROUNDS + 1):
-        reply = chat(bmsgs, engine)
+        reply = chat(bmsgs, engine, schema=schema)
         try:
             bp = extract_json(reply)
             if not isinstance(bp, dict) or not bp.get("parts"):
