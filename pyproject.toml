@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "replicator-workshop"
-version = "0.1.0"
+version = "0.2.0"
 description = "You specify it, you build it: a sentence becomes a validated build program, an exact solid, a checked report and a printable file."
 readme = "README.md"
 license = "MIT"

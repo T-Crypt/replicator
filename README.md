@@ -40,7 +40,7 @@ It is built for many kinds of work, and most of it needs neither a model nor a p
 | Lay out electronics | Boards and parts at real scale from knowledge cards, ready for an enclosure |
 | Engineer a machine | Formula-driven ops (a Rao bell nozzle, involute gears, NACA wings), mass, centre of gravity, STEP for CAD |
 | Simulate it | URDF and MJCF with mass, centre and inertia measured from the exact solid, ready for MuJoCo or ROS |
-| Understand an object | Import any of 24 formats and take it apart in Reverse; Explain writes a checked explanation, Present narrates it |
+| Understand an object | Import any of 24 formats and take it apart in Reverse; cut a section through any build (X) to see inside; Explain writes a checked explanation, Present narrates it |
 | Make a replica | Scale and orient to fit any printer bed, refused rather than clipped when it does not fit |
 | Train or test a model | A seeded benchmark scored by measuring the solid, and a corpus export where every row re-verifies |
 

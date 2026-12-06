@@ -16,6 +16,7 @@ python -m pytest -q                                             # all tests, und
 python -m tools.check path/to/program.json                      # validate, build, mass, critic; exit 1 on a FIX issue
 python -m replicator.app replicator/fixtures/rocket_engine.json --software \
     --shot out/x.png [--mode build|dissect|reverse|showcase|present] [--ui materials|commander|preferences]
+python -m tools.review path/to/program.json --out out/review.png   # 6 labelled views (hero, front, dissect, sections, showcase)
 python -m tools.rocket_fixture                                  # regenerate the reference rocket engine
 replicator [program.json | model.glb | bundle.zip]              # the real window
 ```
@@ -112,7 +113,7 @@ takes one frame of the real window in a headless gamescope. Shots and recordings
 
 ## Driving it as an agent
 
-- Write or patch a program, run `tools.check`, fix every `FIX`, then take a `--shot` in build and showcase and look.
+- Write or patch a program, run `tools.check`, fix every `FIX`, then read a `tools.review` sheet (or a `--shot` in build and showcase). Fix and read a new sheet until a full pass finds nothing.
 - To change one part, scope the edit to that component's ops (`program.component_ops`), as the Rework action does.
 - Blender: *Open in Blender* puts one collection per component, objects named by label with custom properties
   `replicator_id` and `replicator_component`; the vendored mcp-for-blender socket listens on `localhost:9876` only.
