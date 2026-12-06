@@ -57,6 +57,10 @@ GEOMETRY CONVENTIONS (follow exactly)
   heat-set insert), "axis" (y default; x, z, or -y to drill from below), "depth" (a blind hole from the point into
   the part; leave it out for a through hole), "allowance" (add 0.2 for a 3D printed hole). The code takes the
   diameter from the ISO 273 and insert tables: never type a hole diameter, and never cut screw holes with a cylinder.
+- recipe: a worked mechanism the code builds for you; prefer it over drawing the mechanism from boxes.
+  {"op": "recipe", "params": {"recipe": "print_in_place_hinge", "length": 40}} makes two leaves and a pin with a
+  printable clearance (optional "leaf_width", "thickness", "clearance", "knuckles", "translate", "rotate").
+  It expands into ops named <id>_leaf_a and <id>_leaf_b; do not reference its inner ops.
 - An op used as an input disappears from the scene; the result takes its place. Only ops nobody consumes are
   visible at the end, so every visible part is a leaf.
 - Bodies that house other parts MUST be hollow (a revolve with an inner wall, a "shell", or a boolean difference),

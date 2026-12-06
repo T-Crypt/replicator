@@ -153,6 +153,9 @@ def op_reference() -> str:
         kind = "primitive" if name in P.PRIMITIVES else "modifier (one input)" if name in P.MODIFIERS \
             else "combiner (inputs: 2+)"
         lines.append(f"- {name}: {kind}; required {sorted(req) or '-'}; optional {sorted(opt) or '-'}")
+    from ..core import recipes
+    lines.append("- recipe: expands into ordinary ops; params.recipe is one of:")
+    lines.append(recipes.describe())
     return "\n".join(lines)
 
 

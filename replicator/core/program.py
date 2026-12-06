@@ -243,6 +243,12 @@ def validate(program: dict) -> list[str]:
 
 
 def check(program: dict) -> dict:
+    """Validate a program. `recipe` ops are first expanded in place into the ordinary ops they generate
+    (core/recipes.py), so what is validated, built and saved is a plain program."""
+    from . import recipes
+    errs = recipes.expand(program) if isinstance(program, dict) else []
+    if errs:
+        raise ProgramError(errs)
     errs = validate(program)
     if errs:
         raise ProgramError(errs)
