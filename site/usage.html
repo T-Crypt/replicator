@@ -48,7 +48,7 @@ replicator
 <p>The <code>app</code> extra brings the Qt Quick 3D window; <code>mcp</code> brings the agent server. Python 3.11 or later. Tested on Linux with Wayland and X11. To update:</p>
 <pre><code class="language-sh">pipx upgrade replicator-workshop
 </code></pre>
-<p>The start screen lists nine examples, from a Raspberry Pi 5 at real scale to a two-bedroom house. Open one and the workshop fills: the object list on the right, the timeline along the bottom, the specify box at the bottom centre.</p>
+<p>The start screen lists nine examples, including a Raspberry Pi 5 at real scale and a two-bedroom house. Open one and the workshop fills: the object list on the right, the timeline along the bottom, the specify box at the bottom centre.</p>
 <h2 id="the-workspace">The workspace</h2>
 <ul>
 <li><strong>Viewport.</strong> Drag to orbit, Shift+drag to pan, Ctrl+drag, right-drag or the wheel to zoom. A one-button mouse or a trackpad can do everything.</li>
@@ -120,7 +120,7 @@ replicator
 <td>Frame everything / frame the selection</td>
 </tr>
 <tr>
-<td><code>F1</code>–<code>F4</code></td>
+<td><code>F1</code> to <code>F4</code></td>
 <td>Perspective, top, right, front views</td>
 </tr>
 <tr>
@@ -205,10 +205,10 @@ replicator
 </table>
 <h2 id="specifying-and-editing">Specifying and editing</h2>
 <p>Type what you want and press Replicate. The model writes a blueprint (parts, sizes, materials), then a BuildProgram (ordered operations). Validation and the kernel run before anything reaches the screen. Errors go back to the model for up to two repair rounds.</p>
-<p>To change one part, select it and press <code>Ctrl+E</code>, then describe the change. The edit is scoped to that component's operations: a change outside the scope is refused and sent back to the model as an error. Every accepted change is a new version, so undo crosses sessions.</p>
-<p>Edits in the specify box arrive as JSON Patches. If the program changed while the model worked, the result is dropped, never merged over your work.</p>
+<p>To change one part, select it and press <code>Ctrl+E</code>, then describe the change. Replicator scopes the edit to that component's operations: it refuses a change outside the scope and sends it back to the model as an error. Every accepted change is a new version, so undo crosses sessions.</p>
+<p>Edits in the specify box arrive as JSON Patches. If the program changed while the model worked, Replicator drops the result instead of merging it over your work.</p>
 <h2 id="materials">Materials</h2>
-<p>The shelf has 47 presets in five groups:</p>
+<p>The shelf has 47 presets in six groups:</p>
 <table>
 <thead>
 <tr>
@@ -218,33 +218,37 @@ replicator
 </thead>
 <tbody>
 <tr>
+<td>Aerospace</td>
+<td>Ti-6Al-4V, bead-blasted and heat-tinted titanium, Inconel 718, 7075-T6, maraging steel, tungsten, CFRP twill, PEEK, Kevlar, thermal tiles, Cerakote</td>
+</tr>
+<tr>
 <td>Metal</td>
-<td>Aluminium 7075 and 6061 finishes, steels including maraging and Cerakote, titanium Ti-6Al-4V and heat tint, Inconel 718, brass, copper, chrome, gunmetal, cast iron, gold, tungsten</td>
+<td>Steel, brushed aluminium, chrome, titanium, gunmetal, cast iron, copper, brass, gold, anodised blue and red</td>
 </tr>
 <tr>
 <td>Polymer</td>
-<td>ABS black and white, PEEK, rubber, polycarbonate</td>
+<td>ABS white and black, rubber, carbon fibre, ceramic, clay</td>
 </tr>
 <tr>
-<td>Composite</td>
-<td>Carbon fibre twill, CFRP, Kevlar</td>
+<td>Paint</td>
+<td>Six paint colours</td>
 </tr>
 <tr>
 <td>Glass</td>
-<td>Clear, smoked, frosted, tinted acrylic</td>
+<td>Clear, smoked, frosted, polycarbonate, tinted acrylic</td>
 </tr>
 <tr>
-<td>Paint and glow</td>
-<td>Five paint colours, thermal protection tiles, and holo, ember, plasma and reactor glows</td>
+<td>Glow</td>
+<td>Holo, ember, plasma, reactor</td>
 </tr>
 </tbody>
 </table>
-<p>A preset whose id contains a substance the density table knows gets a computed mass. Anything else is flagged with <code>*</code> in the status bar, never hidden.</p>
+<p>A preset whose id contains a substance the density table knows gets a computed mass. The status bar flags anything else with <code>*</code>; it never hides an assumption.</p>
 <h2 id="printing">Printing</h2>
 <ol>
-<li>Set your printer bed in Preferences, or add a custom bed. With no active printer, exports are not gated.</li>
-<li>The STL and 3MF export is refused when the build does not fit. The message names the axis, the millimetres over and the scale that would fit. Nothing is clipped silently.</li>
-<li>Fit check, orient to fit and scale to fit are in the Print menu. A 1:50 replica is a normal case; the tools work in millimetres.</li>
+<li>Add your printer to <code>services.json</code> under <code>printers</code> and name it in <code>active_printer</code>. The status bar shows the active printer. Replicator does not gate exports when no printer is active.</li>
+<li>Replicator refuses the STL and 3MF export when the build does not fit. The message names the axis, the millimetres over and the scale that would fit. It never clips a build silently.</li>
+<li>Agents can call <code>fit_check</code> for fit and orientation, and <code>scale_for_printer</code> for a scaled copy that fits. A 1:50 replica is a normal case; the tools work in millimetres.</li>
 </ol>
 <p>From a checkout, measure printability and slice:</p>
 <pre><code class="language-sh">python -m tools.printcheck program.json --scale 0.1
@@ -344,7 +348,7 @@ python -m tools.print_job program.json --dry-run   # print the slicer command on
 <pre><code class="language-sh">replicator-mcp
 </code></pre>
 <p>The server speaks MCP over stdio. Tools: <code>op_reference</code>, <code>read_program</code>, <code>write_program</code>, <code>patch_program</code>, <code>build_report</code>, <code>export</code>, <code>drawing_sheet</code>, <code>specify</code>, <code>engines</code>, <code>reverse</code>, <code>printers</code>, <code>fit_check</code>, <code>scale_for_printer</code>.</p>
-<p>Every write is validated and built before it replaces the program file, and the previous version is kept as <code>&lt;name&gt;.prev.json</code>. A window with the same file open reloads it, and the edit lands as one undo step. Set <code>REPLICATOR_MCP_ROOT</code> to keep an agent inside one folder; every tool then refuses a path outside it.</p>
+<p>The server validates and builds every write before it replaces the program file, and keeps the previous version as <code>&lt;name&gt;.prev.json</code>. A window with the same file open reloads it, and the edit becomes one undo step. Set <code>REPLICATOR_MCP_ROOT</code> to keep an agent inside one folder; every tool then refuses a path outside it.</p>
 <h2 id="models">Models</h2>
 <p>The built-in <code>local</code> engine reads three environment variables:</p>
 <table>
@@ -378,11 +382,11 @@ python -m tools.print_job program.json --dry-run   # print the slicer command on
  &quot;endpoints&quot;: [{&quot;name&quot;: &quot;lab&quot;, &quot;url&quot;: &quot;http://192.168.1.40:8000/v1&quot;, &quot;model&quot;: &quot;cad-ft-7b&quot;},
                {&quot;name&quot;: &quot;hosted&quot;, &quot;url&quot;: &quot;https://api.example.com/v1&quot;, &quot;model&quot;: &quot;big&quot;, &quot;key_env&quot;: &quot;EXAMPLE_KEY&quot;}]}
 </code></pre>
-<p><code>"constrained": true</code> on an endpoint, or <code>REPLICATOR_CONSTRAINED=1</code>, asks the server for schema-constrained JSON on the blueprint call. It is off by default: the published evidence found plain JSON more accurate, so measure it with the benchmark before keeping it on.</p>
+<p><code>"constrained": true</code> on an endpoint, or <code>REPLICATOR_CONSTRAINED=1</code>, asks the server for schema-constrained JSON on the blueprint call. It is off by default. Measure it with the benchmark before keeping it on.</p>
 <h2 id="graphics-and-limits">Graphics and limits</h2>
 <p>The window draws on the Intel iGPU when an NVIDIA card is present, so the card's memory stays free for a local model. <code>REPLICATOR_GPU=any</code> turns that off; <code>REPLICATOR_GPU=igpu</code> forces it; <code>--software</code> draws on the CPU with Mesa llvmpipe.</p>
-<p>Rebuilds take 10 to 60 ms because each operation is cached by a hash of its inputs. Cycles stills and slicing run on the CPU with CUDA hidden.</p>
-<p>Known limits: no fluid or structural simulation; STEP is tested on one SolidWorks part, not yet on large assemblies; <code>round</code> erodes then regrows, so features thinner than twice its radius vanish and the kernel says so; joints are not program data, so exported simulator links are fixed to a base.</p></article></div>
+<p>Rebuilds take 10 to 60 ms because the kernel caches each operation by a hash of its inputs. Cycles stills and slicing run on the CPU with CUDA hidden.</p>
+<p>Known limits: no fluid or structural simulation; STEP is tested on one SolidWorks part, not yet on large assemblies; <code>round</code> erodes then regrows, so features thinner than twice its radius vanish and the kernel says so; joints are not program data, so the exporter fixes every simulator link to a base.</p></article></div>
   </main>
   <footer class="tb-wrap">
     <div class="tb-top">

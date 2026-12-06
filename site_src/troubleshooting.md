@@ -76,13 +76,13 @@ The error `the reply was empty (the model may have spent its budget thinking)` m
 
 ### The model changes something I did not ask for
 
-Scope the edit to a part: select it, press `Ctrl+E`, and describe the change. The edit is then limited to that component's operations; anything outside the scope is refused and sent back to the model as an error. For a whole-build edit, use the specify box and check the diff in the timeline.
+Scope the edit to a part: select it, press `Ctrl+E`, and describe the change. The edit is then limited to that component's operations; the server refuses anything outside the scope and sends it back to the model as an error. For a whole-build edit, use the specify box and check the diff in the timeline.
 
 ## Imports and reverse
 
 ### A CAD file will not import
 
-24 formats are routed: meshes (GLB, GLTF, OBJ, PLY, STL, 3MF, OFF, DAE), CAD (STEP, IGES, 3DXML, ABC), Blender formats (BLEND, FBX, USD, USDA, USDC, USDZ), and ZIP, TAR, TGZ and GZ archives. STEP and IGES are read directly. Formats that need conversion use Blender; if Blender is missing, the error is `Blender could not convert <file>`. Install Blender, or export the file as STEP or GLB from its own application.
+Replicator routes 24 formats: meshes (GLB, GLTF, OBJ, PLY, STL, 3MF, OFF, DAE), CAD (STEP, IGES, 3DXML, ABC), Blender formats (BLEND, FBX, USD, USDA, USDC, USDZ), and ZIP, TAR, TGZ and GZ archives. The importer reads STEP and IGES directly. Formats that need conversion use Blender; if Blender is missing, the error is `Blender could not convert <file>`. Install Blender, or export the file as STEP or GLB from its own application.
 
 ### An archive is refused
 
@@ -90,13 +90,13 @@ Archives unpack into their own new folder, with limits and no execution. The err
 
 ### A file imports at the wrong scale or orientation
 
-Imports are normalised to Y-up and millimetres. STL and 3MF are treated as Z-up and rotated. A model in centimetres or inches arrives 10 or 25.4 times too large; scale it after import. The Reverse ledger marks what was measured and what was assumed.
+The importer normalises every file to Y-up and millimetres. The importer treats STL and 3MF as Z-up and rotates them. A model in centimetres or inches arrives 10 or 25.4 times too large; scale it after import. The Reverse ledger marks what was measured and what was assumed.
 
 ## Geometry and checks
 
 ### A part is reported as buried or floating
 
-A housing must be hollow for parts inside it to count as visible. Use `tube`, `shell` or a `revolve` with an inner wall. A part that sits in a cavity touches nothing and is reported as loose. Place it against a wall or give it a seat.
+A housing must be hollow for parts inside it to count as visible. Use `tube`, `shell` or a `revolve` with an inner wall. A part that sits in a cavity touches nothing, and the checker reports it as loose. Place it against a wall or give it a seat.
 
 ### `round` deletes a thin feature
 
@@ -114,11 +114,11 @@ The material's name does not contain a substance in the density table, so the ma
 
 ### An export is refused because the build does not fit
 
-The active printer's bed is smaller than the build. The message gives the overflow on each axis and the scale that would fit. Use *Scale to fit* in the Print menu, choose a larger bed in Preferences, or export without an active printer. Nothing is clipped silently.
+The active printer's bed is smaller than the build. The message gives the overflow on each axis and the scale that would fit. Add a larger bed to `services.json`, or export without an active printer. Replicator never clips a build silently.
 
 ### `print_job` cannot find OrcaSlicer
 
-The slicer is looked up as `--slicer`, then `$REPLICATOR_SLICER`, then the usual binary names on `PATH`. Point it at the binary:
+Replicator looks up the slicer as `--slicer`, then `$REPLICATOR_SLICER`, then the usual binary names on `PATH`. Point it at the binary:
 
 ```sh
 REPLICATOR_SLICER=/path/to/orca-slicer python -m tools.print_job program.json
@@ -157,4 +157,4 @@ The suite runs headless in about 25 seconds. A `--shot` still needs a Wayland so
 
 ### A change made the benchmark worse
 
-`python -m tools.bench gate` exits 1 when the score drops. Compare the report with the previous run before changing the gate: a model or prompt change that lowers a task usually lowers it for a reason. The bracket task grades hole size against ISO 273; the hinge task grades the measured gap between the moving parts.
+`python -m tools.bench gate` exits 1 when the score drops. Compare the report with the previous run before changing the gate. The bracket task grades hole size against ISO 273; the hinge task grades the measured gap between the moving parts.

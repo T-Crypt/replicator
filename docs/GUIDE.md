@@ -11,7 +11,7 @@ operation, the models, agents, printing, the command-line tools and the program 
    them to the prompt, so the model works from real proportions. With research on, it can also look things up;
    only search words leave the machine.
 2. **Blueprint.** The model plans the object: its parts, their sizes in millimetres, the materials and how the
-   parts fit together. It plans before any geometry exists, so it never invents coordinates on the fly.
+   parts fit together. It plans before any geometry exists.
 3. **BuildProgram.** A second pass turns the blueprint into an ordered list of operations, each tagged with the
    component it builds. The program is JSON, validated against a schema generated from the kernel's own op
    table. When validation or the kernel fails, the errors go back to the model for up to two repair rounds.
@@ -21,8 +21,8 @@ operation, the models, agents, printing, the command-line tools and the program 
    disappears at that step, so every step shows the object as it stood at that moment.
 
 Edits work the same way. Type *"make the reverser doors wider"* and the model answers with a JSON Patch against
-the program. A patch that fails validation is dropped, and every accepted patch is a version you can step back
-to.
+the program. Replicator drops a patch that fails validation, and every accepted patch is a version you can step
+back to.
 
 ## Checks and measurements
 
@@ -47,7 +47,7 @@ flags an assumed density; it never hides one.
 | Combiners | `boolean`, `hull`, `group` |
 | Imported | `mesh` |
 
-A `recipe` op expands into ordinary ops when the program is checked. The first recipe,
+The checker expands a `recipe` op into ordinary ops. The first recipe,
 `print_in_place_hinge`, builds two leaves and a pin exactly the chosen clearance apart.
 `python -c "from replicator.llm import client; print(client.op_reference())"` prints every parameter.
 
@@ -90,7 +90,7 @@ environment variable the entry names, never in the file:
 ```
 
 `"constrained": true` on an endpoint, or `REPLICATOR_CONSTRAINED=1`, asks the server for schema-constrained JSON
-on the blueprint call. It is off by default: the published evidence found plain JSON more accurate, so measure it
+on the blueprint call. It is off by default. Measure it
 with the benchmark before you keep it on.
 
 The window draws with Qt Quick 3D. On a machine with an Intel iGPU and an NVIDIA card it draws on the iGPU, so the
@@ -99,10 +99,10 @@ and `--software` draws on the CPU.
 
 ## Agents (MCP)
 
-`replicator-mcp` (or `python -m replicator.mcp_server`) serves the workshop to any MCP client over stdio. Every
-write is validated and built before it replaces the program file, and the previous version is kept as
-`<name>.prev.json`. A window with the same file open reloads it, and the agent's edit lands on the timeline as one
-undo step.
+`replicator-mcp` (or `python -m replicator.mcp_server`) serves the workshop to any MCP client over stdio. The
+server validates and builds every write before it replaces the program file, and keeps the previous version as
+`<name>.prev.json`. A window with the same file open reloads it, and the agent's edit becomes one undo step on the
+timeline.
 
 | Tool | What it does |
 |---|---|
@@ -121,9 +121,9 @@ Set `REPLICATOR_MCP_ROOT` to keep an agent inside one folder; every tool then re
 
 - Printer profiles: Bambu Lab beds from published sizes, or any custom bed, saved in `services.json`. With no
   active printer, no export is gated.
-- STL and 3MF export to the active printer is refused when the build does not fit. The message names each axis,
+- Replicator refuses an STL or 3MF export to the active printer when the build does not fit. The message names each axis,
   the millimetres over and the scale that would fit. Nothing is clipped.
-- Fit check, orient to fit, scale to fit, and replica presets (1:1, 1:N, fit to bed, a target height).
+- The core provides fit check, orient to fit, scale to fit and replica presets (1:1, 1:N, fit to bed, a target height); the MCP tools expose them.
 - `python -m tools.printcheck program.json --scale 0.1` measures overhang area, wall thickness (5th percentile and
   minimum, from rays) and the smallest feature for each part, each part on its own bed, against FDM limits from a
   cited source.
@@ -217,7 +217,7 @@ bench/  tools/    benchmark tasks and the command-line tools
 - It never calls a model you did not name. Research is off until you turn it on, and sends only search words.
 - It never loads a model in its own process. Cycles and the slicer run on the CPU with CUDA hidden.
 - It never runs anything from an imported file. Archives unpack into a new folder with path, size and count checks.
-- It never replaces your program behind your back. An edit that fails validation is dropped.
+- It never replaces your program behind your back. Replicator drops an edit that fails validation.
 
 Replicator is not a structural or fluid simulator, and its checks are geometric. It never states that a design is
 safe.

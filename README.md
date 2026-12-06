@@ -52,7 +52,7 @@ objects, point Replicator at any OpenAI-compatible endpoint (llama.cpp, Ollama, 
 | See inside it | An exploded Dissect view with callouts, a section plane on any axis (`X`), an X-ray view |
 | Design a building | Walls, openings and a roof from one sentence, with a floor plan and elevations on an A3 drawing sheet |
 | Understand an existing object | Import STEP, GLB, STL, FBX and 20 more formats, and take it apart in Reverse with an evidence ledger |
-| Print it | Fit, orient and scale to your printer bed; overhang, wall and small-feature checks per part; time and cost through OrcaSlicer |
+| Print it | Gate STL and 3MF exports on your printer bed; fit, orientation and scale through the MCP tools; printability per part; time and cost through OrcaSlicer |
 | Hand it on | STEP, DXF at full size, STL, 3MF, GLB, OBJ, URDF and MJCF for MuJoCo or ROS, a Blender round trip, Cycles stills |
 | Drive it from an agent | An MCP server whose every write is validated and built before it lands |
 | Test a model | A seeded benchmark scored by measuring the solid, with a regression gate |

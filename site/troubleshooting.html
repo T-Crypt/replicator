@@ -86,17 +86,17 @@ REPLICATOR_GPU=igpu replicator   # force the integrated GPU
 <h3 id="the-reply-is-empty">The reply is empty</h3>
 <p>The error <code>the reply was empty (the model may have spent its budget thinking)</code> means the server returned no content, usually because a reasoning model used its whole budget on hidden tokens. Raise the server's output budget, or use a model that answers in JSON directly.</p>
 <h3 id="the-model-changes-something-i-did-not-ask-for">The model changes something I did not ask for</h3>
-<p>Scope the edit to a part: select it, press <code>Ctrl+E</code>, and describe the change. The edit is then limited to that component's operations; anything outside the scope is refused and sent back to the model as an error. For a whole-build edit, use the specify box and check the diff in the timeline.</p>
+<p>Scope the edit to a part: select it, press <code>Ctrl+E</code>, and describe the change. The edit is then limited to that component's operations; the server refuses anything outside the scope and sends it back to the model as an error. For a whole-build edit, use the specify box and check the diff in the timeline.</p>
 <h2 id="imports-and-reverse">Imports and reverse</h2>
 <h3 id="a-cad-file-will-not-import">A CAD file will not import</h3>
-<p>24 formats are routed: meshes (GLB, GLTF, OBJ, PLY, STL, 3MF, OFF, DAE), CAD (STEP, IGES, 3DXML, ABC), Blender formats (BLEND, FBX, USD, USDA, USDC, USDZ), and ZIP, TAR, TGZ and GZ archives. STEP and IGES are read directly. Formats that need conversion use Blender; if Blender is missing, the error is <code>Blender could not convert &lt;file&gt;</code>. Install Blender, or export the file as STEP or GLB from its own application.</p>
+<p>Replicator routes 24 formats: meshes (GLB, GLTF, OBJ, PLY, STL, 3MF, OFF, DAE), CAD (STEP, IGES, 3DXML, ABC), Blender formats (BLEND, FBX, USD, USDA, USDC, USDZ), and ZIP, TAR, TGZ and GZ archives. The importer reads STEP and IGES directly. Formats that need conversion use Blender; if Blender is missing, the error is <code>Blender could not convert &lt;file&gt;</code>. Install Blender, or export the file as STEP or GLB from its own application.</p>
 <h3 id="an-archive-is-refused">An archive is refused</h3>
 <p>Archives unpack into their own new folder, with limits and no execution. The errors name the reason: more than 5000 entries, more than 2 GB unpacked, or an entry that would land outside its folder. Repack the archive without those entries.</p>
 <h3 id="a-file-imports-at-the-wrong-scale-or-orientation">A file imports at the wrong scale or orientation</h3>
-<p>Imports are normalised to Y-up and millimetres. STL and 3MF are treated as Z-up and rotated. A model in centimetres or inches arrives 10 or 25.4 times too large; scale it after import. The Reverse ledger marks what was measured and what was assumed.</p>
+<p>The importer normalises every file to Y-up and millimetres. The importer treats STL and 3MF as Z-up and rotates them. A model in centimetres or inches arrives 10 or 25.4 times too large; scale it after import. The Reverse ledger marks what was measured and what was assumed.</p>
 <h2 id="geometry-and-checks">Geometry and checks</h2>
 <h3 id="a-part-is-reported-as-buried-or-floating">A part is reported as buried or floating</h3>
-<p>A housing must be hollow for parts inside it to count as visible. Use <code>tube</code>, <code>shell</code> or a <code>revolve</code> with an inner wall. A part that sits in a cavity touches nothing and is reported as loose. Place it against a wall or give it a seat.</p>
+<p>A housing must be hollow for parts inside it to count as visible. Use <code>tube</code>, <code>shell</code> or a <code>revolve</code> with an inner wall. A part that sits in a cavity touches nothing, and the checker reports it as loose. Place it against a wall or give it a seat.</p>
 <h3 id="round-deletes-a-thin-feature"><code>round</code> deletes a thin feature</h3>
 <p><code>round</code> erodes then regrows, so anything thinner than twice its radius vanishes. Reduce the radius or thicken the feature. The kernel reports the failure rather than returning a broken solid.</p>
 <h3 id="the-section-cut-shows-only-a-disc">The section cut shows only a disc</h3>
@@ -105,9 +105,9 @@ REPLICATOR_GPU=igpu replicator   # force the integrated GPU
 <p>The material's name does not contain a substance in the density table, so the mass uses an assumed density. Pick a preset whose id names the substance (<code>titanium_ti6al4v</code>, <code>steel_...</code>), or accept the flag. The status bar never hides an assumption.</p>
 <h2 id="printing">Printing</h2>
 <h3 id="an-export-is-refused-because-the-build-does-not-fit">An export is refused because the build does not fit</h3>
-<p>The active printer's bed is smaller than the build. The message gives the overflow on each axis and the scale that would fit. Use <em>Scale to fit</em> in the Print menu, choose a larger bed in Preferences, or export without an active printer. Nothing is clipped silently.</p>
+<p>The active printer's bed is smaller than the build. The message gives the overflow on each axis and the scale that would fit. Add a larger bed to <code>services.json</code>, or export without an active printer. Replicator never clips a build silently.</p>
 <h3 id="print_job-cannot-find-orcaslicer"><code>print_job</code> cannot find OrcaSlicer</h3>
-<p>The slicer is looked up as <code>--slicer</code>, then <code>$REPLICATOR_SLICER</code>, then the usual binary names on <code>PATH</code>. Point it at the binary:</p>
+<p>Replicator looks up the slicer as <code>--slicer</code>, then <code>$REPLICATOR_SLICER</code>, then the usual binary names on <code>PATH</code>. Point it at the binary:</p>
 <pre><code class="language-sh">REPLICATOR_SLICER=/path/to/orca-slicer python -m tools.print_job program.json
 python -m tools.print_job program.json --dry-run   # show the command it would run
 </code></pre>
@@ -128,7 +128,7 @@ python -m tools.print_job program.json --dry-run   # show the command it would r
 </code></pre>
 <p>The suite runs headless in about 25 seconds. A <code>--shot</code> still needs a Wayland socket; <code>tools.review</code> and <code>tools/shot.sh</code> need one too, because Qt Quick 3D cannot render offscreen.</p>
 <h3 id="a-change-made-the-benchmark-worse">A change made the benchmark worse</h3>
-<p><code>python -m tools.bench gate</code> exits 1 when the score drops. Compare the report with the previous run before changing the gate: a model or prompt change that lowers a task usually lowers it for a reason. The bracket task grades hole size against ISO 273; the hinge task grades the measured gap between the moving parts.</p></article></div>
+<p><code>python -m tools.bench gate</code> exits 1 when the score drops. Compare the report with the previous run before changing the gate. The bracket task grades hole size against ISO 273; the hinge task grades the measured gap between the moving parts.</p></article></div>
   </main>
   <footer class="tb-wrap">
     <div class="tb-top">

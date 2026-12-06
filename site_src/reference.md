@@ -1,6 +1,6 @@
 # Reference
 
-The tables behind the workshop. Everything here is generated from, or checked against, the kernel and its op table; `python -c "from replicator.llm import client; print(client.op_reference())"` prints the live list.
+The tables behind the workshop. This page takes its tables from the kernel and its op table; `python -c "from replicator.llm import client; print(client.op_reference())"` prints the live list.
 
 ## BuildProgram
 
@@ -61,21 +61,22 @@ The one recipe, `print_in_place_hinge`, takes `length` and optional `leaf_width`
 
 ## Materials
 
-47 presets in five groups. A preset id that names a substance in the density table gets a computed mass; any other mass is flagged.
+47 presets in six groups. A preset id that names a substance in the density table gets a computed mass; the status bar flags any other mass.
 
 | Group | Preset ids |
 |---|---|
-| Metal | `aluminium_7075`, `aluminium_7075_black`, `brushed_aluminium`, `anodised_blue`, `anodised_red`, `steel`, `steel_cerakote_black`, `steel_cerakote_fde`, `steel_maraging`, `titanium`, `titanium_blasted`, `titanium_heat_tint`, `titanium_ti6al4v`, `inconel_718`, `inconel_heat`, `brass`, `copper`, `chrome`, `gunmetal`, `cast_iron`, `gold`, `tungsten` |
-| Polymer | `abs_black`, `abs_white`, `peek`, `rubber`, `polycarbonate_clear` |
-| Composite | `carbon_fibre`, `carbon_cfrp_twill`, `kevlar` |
-| Glass | `glass_clear`, `glass_smoked`, `glass_frosted`, `acrylic_tinted_blue` |
-| Paint and glow | `paint_white`, `paint_blue`, `paint_green`, `paint_orange`, `paint_red`, `paint_yellow`, `ceramic`, `clay`, `tps_tile`, `glow_holo`, `glow_ember`, `glow_plasma`, `glow_reactor` |
+| Aerospace | `titanium_ti6al4v`, `titanium_blasted`, `titanium_heat_tint`, `inconel_718`, `inconel_heat`, `aluminium_7075_black`, `aluminium_7075`, `steel_maraging`, `tungsten`, `carbon_cfrp_twill`, `peek`, `kevlar`, `tps_tile`, `steel_cerakote_black`, `steel_cerakote_fde` |
+| Metal | `steel`, `brushed_aluminium`, `chrome`, `titanium`, `gunmetal`, `cast_iron`, `copper`, `brass`, `gold`, `anodised_blue`, `anodised_red` |
+| Polymer | `abs_white`, `abs_black`, `rubber`, `carbon_fibre`, `ceramic`, `clay` |
+| Paint | `paint_orange`, `paint_red`, `paint_yellow`, `paint_green`, `paint_blue`, `paint_white` |
+| Glass | `glass_clear`, `glass_smoked`, `glass_frosted`, `polycarbonate_clear`, `acrylic_tinted_blue` |
+| Glow | `glow_holo`, `glow_ember`, `glow_plasma`, `glow_reactor` |
 
 A material entry carries `base_color` (linear RGB), `metalness`, `roughness`, and optional `clearcoat`. Glass presets also carry transmission and thickness. GLB export writes the PBR values; clear coat is a live-view and Cycles feature only.
 
 ## Import formats
 
-24 extensions, four routes. Archives unpack into a new folder with path, size and count checks, and are never executed.
+24 extensions, four routes. Archives unpack into a new folder with path, size and count checks. Replicator never executes them.
 
 | Route | Extensions |
 |---|---|
@@ -84,7 +85,7 @@ A material entry carries `base_color` (linear RGB), `metalness`, `roughness`, an
 | Blender | `.blend .fbx .usd .usda .usdc .usdz` |
 | Archive | `.zip .tar .tgz .gz` |
 
-STL and 3MF are treated as Z-up. Everything is normalised to Y-up and millimetres.
+The importer treats STL and 3MF as Z-up. The importer normalises everything to Y-up and millimetres.
 
 ## Exports
 
@@ -115,7 +116,7 @@ STL and 3MF are treated as Z-up. Everything is normalised to Y-up and millimetre
 
 ## MCP tools
 
-`replicator-mcp` serves these over stdio. Every write is validated and built before it lands.
+`replicator-mcp` serves these over stdio. The server validates and builds every write before it reaches the file.
 
 | Tool | Purpose |
 |---|---|
@@ -133,7 +134,7 @@ STL and 3MF are treated as Z-up. Everything is normalised to Y-up and millimetre
 | `fit_check` | Fit and orientation against a bed |
 | `scale_for_printer` | A scaled copy that fits |
 
-`REPLICATOR_MCP_ROOT` confines every tool to one folder. The previous file is kept as `<name>.prev.json`; a window with the file open reloads it and keeps one undo step.
+`REPLICATOR_MCP_ROOT` confines every tool to one folder. The server keeps the previous file as `<name>.prev.json`; a window with the file open reloads it and keeps one undo step.
 
 ## Environment
 

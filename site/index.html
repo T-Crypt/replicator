@@ -64,7 +64,7 @@
   <div class="hero-fig">
     <div class="dimwrap">
       <figure class="fig" style="margin:0">
-        <div class="figkey"><i>FIG. 1</i><i>SECTION X–X</i></div>
+        <div class="figkey"><i>FIG. 1</i><i>SECTION X</i></div>
         <img src="img/hero.jpg" width="790" height="640" alt="A turbofan engine cut along its axis: the intake cowl, compressor, orange combustor, turbine and nozzle are exposed, with the cut faces in cyan.">
         <figcaption class="figcap"><span><b>Turbofan</b> · 14 components</span><span>22 build steps</span></figcaption>
       </figure>
@@ -84,15 +84,15 @@
 </div>
 
 <section class="band">
-  <div class="sechead"><span class="no">§ 1</span><h2 id="the-model-plans-the-code-computes">The model plans. The code computes.</h2><span class="note">Blueprint → program → solid</span></div>
-  <p class="intro">A language model plans the object and chooses its numbers. The operations know their own geometry: a nozzle draws its bell from a throat radius, a screw hole reads its diameter from ISO 273. Mass and checks are measured on the solid, and a failed step goes back to the model for repair.</p>
+  <div class="sechead"><span class="no">§ 1</span><h2 id="the-model-plans-the-code-computes">The model plans. The code computes.</h2><span class="note">Blueprint, program, solid</span></div>
+  <p class="intro">A language model plans the object and chooses its numbers. The operations know their own geometry: a nozzle draws its bell from a throat radius, a screw hole reads its diameter from ISO 273. The code measures mass and checks on the solid, and a failed step goes back to the model for repair.</p>
   <div class="pipe">
     <div class="node"><span class="n">01</span><h3 id="specify">Specify</h3><p>A sentence, a sketch or an edit. Knowledge cards add real proportions.</p></div>
     <div class="node"><span class="n">02</span><h3 id="blueprint">Blueprint</h3><p>Parts, sizes in millimetres, materials and how they fit.</p></div>
     <div class="node"><span class="n">03</span><h3 id="buildprogram">BuildProgram</h3><p>Ordered operations in JSON, each tagged with its component.</p></div>
     <div class="node"><span class="n">04</span><h3 id="solid">Solid</h3><p>manifold3d evaluates it step by step, cached by hash.</p></div>
   </div>
-  <div class="repair"><span>validation error → back to the model, 2 repair rounds</span></div>
+  <div class="repair"><span>A failed step returns to the model for repair, 2 rounds</span></div>
 </section>
 
 <section class="band tight">
@@ -101,47 +101,47 @@
     <div class="row"><dt>Engineer</dt><dd><b>27 operations</b> including a Rao bell nozzle, involute gears, NACA wings and ISO 273 screw holes. Mass, centre of gravity and inertia come from the exact solid.</dd></div>
     <div class="row"><dt>See inside</dt><dd>An exploded Dissect view with callouts, a <b>section plane on any axis</b>, and an X-ray display. Move the cut with <code>[</code> and <code>]</code>.</dd></div>
     <div class="row"><dt>Take apart</dt><dd>Import STEP, GLB, STL, FBX and 20 more formats. Reverse finds pieces, repeated patterns, contacts and a likely assembly order, and marks every finding <b>observed</b>, <b>inferred</b> or <b>unknown</b>.</dd></div>
-    <div class="row"><dt>Print</dt><dd>Fit, orient and scale to your bed; overhang, wall and small-feature checks per part; print time and cost through OrcaSlicer. The export gate refuses a build that does not fit and names the axis.</dd></div>
+    <div class="row"><dt>Print</dt><dd>Gate STL and 3MF exports on your printer bed. Overhang, wall and small-feature checks run per part; OrcaSlicer reports time and cost. An export that does not fit is refused with the axis named.</dd></div>
     <div class="row"><dt>Hand it on</dt><dd>STEP, DXF at full size, STL, 3MF, GLB, OBJ, URDF and MJCF for MuJoCo or ROS, an A3 drawing sheet, a Blender round trip and Cycles stills.</dd></div>
-    <div class="row"><dt>Agents</dt><dd>An MCP server whose every write is validated and built before it lands. Edits come back as JSON Patches, each one a version you can undo.</dd></div>
+    <div class="row"><dt>Agents</dt><dd>An MCP server that validates and builds every write before it reaches the file. Edits come back as JSON Patches, each one a version you can undo.</dd></div>
     <div class="row"><dt>Test a model</dt><dd>A seeded benchmark scored by measuring the solid, with a regression gate. Six tasks, including a bracket graded on ISO hole size and a print-in-place hinge graded on clearance.</dd></div>
   </dl>
 </section>
 
 <section class="band">
-  <div class="sechead"><span class="no">§ 3</span><h2 id="five-modes-one-scene">Five modes, one scene</h2><span class="note">Keys 1–5</span></div>
+  <div class="sechead"><span class="no">§ 3</span><h2 id="five-modes-one-scene">Five modes, one scene</h2><span class="note">Keys 1 to 5</span></div>
   <div class="gallery">
     <figure class="shot">
-      <a href="img/build.jpg"><div class="im"><img src="img/build.jpg" width="1100" height="638" alt="Build mode: a turbofan on the workshop grid, with the object list and timeline."><span class="mode"><b>1</b> Build</span></div>
-        <figcaption><b>Watch it build</b>Scrub any step, change its parameters, rebuild in milliseconds.</figcaption></a>
+      <a href="img/build.jpg"><div class="im"><img src="img/build.jpg" width="1100" height="638" alt="Build mode: a turbofan on the workshop grid, with the object list and timeline."><span class="mode"><b>1</b> Build</span></div></a>
+      <figcaption><b>Watch it build</b>Scrub any step, change its parameters, rebuild in milliseconds.</figcaption>
     </figure>
     <figure class="shot">
-      <a href="img/dissect.jpg"><div class="im"><img src="img/dissect.jpg" width="1100" height="638" alt="Dissect mode: the turbofan exploded along its axis with labelled callouts."><span class="mode"><b>2</b> Dissect</span></div>
-        <figcaption><b>Exploded view</b>Every part slides out along its own axis, with callouts that follow it.</figcaption></a>
+      <a href="img/dissect.jpg"><div class="im"><img src="img/dissect.jpg" width="1100" height="638" alt="Dissect mode: the turbofan exploded along its axis with labelled callouts."><span class="mode"><b>2</b> Dissect</span></div></a>
+      <figcaption><b>Exploded view</b>Every part slides out along its own axis, with callouts that follow it.</figcaption>
     </figure>
     <figure class="shot">
-      <a href="img/section.jpg"><div class="im"><img src="img/section.jpg" width="1100" height="638" alt="A section plane cuts a liquid-cooled PC open; the cut faces show in cyan."><span class="mode"><b>X</b> Section</span></div>
-        <figcaption><b>Cut it open</b>A plane on X, Y or Z, moved with the bracket keys. Cut faces stay flat and coloured.</figcaption></a>
+      <a href="img/section.jpg"><div class="im"><img src="img/section.jpg" width="1100" height="638" alt="A section plane cuts a liquid-cooled PC open; the cut faces show in cyan."><span class="mode"><b>X</b> Section</span></div></a>
+      <figcaption><b>Cut it open</b>Move a plane on X, Y or Z with the bracket keys. Cut faces stay flat and coloured.</figcaption>
     </figure>
     <figure class="shot">
-      <a href="img/reverse.jpg"><div class="im"><img src="img/reverse.jpg" width="1100" height="638" alt="Reverse mode: an evidence ledger lists observed facts about the turbofan."><span class="mode"><b>3</b> Reverse</span></div>
-        <figcaption><b>Take a model apart</b>Each finding sits in an evidence ledger, marked observed, inferred or unknown.</figcaption></a>
+      <a href="img/reverse.jpg"><div class="im"><img src="img/reverse.jpg" width="1100" height="638" alt="Reverse mode: an evidence ledger lists observed facts about the turbofan."><span class="mode"><b>3</b> Reverse</span></div></a>
+      <figcaption><b>Take a model apart</b>The ledger marks each finding observed, inferred or unknown.</figcaption>
     </figure>
   </div>
   <p class="intro" style="margin:18px 0 0">Showcase (4) is the product stage with a turntable and Cycles stills. Present (5) plays a checked explanation chapter by chapter.</p>
 </section>
 
 <section class="band tight">
-  <div class="sechead"><span class="no">§ 4</span><h2 id="from-the-screen-to-the-shop">From the screen to the shop</h2><span class="note">Measured, not guessed</span></div>
+  <div class="sechead"><span class="no">§ 4</span><h2 id="printing-and-slicing">Printing and slicing</h2><span class="note">Measured, not guessed</span></div>
   <div class="cards">
     <div class="card"><span class="k">Printability</span><h3 id="it-tells-you-what-will-not-print">It tells you what will not print</h3><p>Overhang area, wall thickness at the 5th percentile and minimum, and the smallest feature, part by part, at the print scale. Limits come from a cited source.</p></div>
     <div class="card"><span class="k">Fasteners</span><h3 id="the-hole-size-is-computed">The hole size is computed</h3><p>Name the screw and the fit; the code reads ISO 273 clearance, the tap drill or the heat-set insert bore from a table. The model never guesses a diameter.</p></div>
-    <div class="card"><span class="k">Slicing</span><h3 id="time-grams-cost">Time, grams, cost</h3><p>Export a 3MF and slice it headless with OrcaSlicer. The estimate comes from the slicer, not from an estimate layered on another estimate.</p></div>
+    <div class="card"><span class="k">Slicing</span><h3 id="time-grams-cost">Time, grams, cost</h3><p>Export a 3MF and slice it headless with OrcaSlicer. The slicer reports time, grams and cost; Replicator does not estimate them itself.</p></div>
   </div>
 </section>
 
 <section class="band">
-  <div class="sechead"><span class="no">§ 5</span><h2 id="a-range-of-builds">A range of builds</h2><span class="note">Real scale, real proportions</span></div>
+  <div class="sechead"><span class="no">§ 5</span><h2 id="a-range-of-builds">A range of builds</h2><span class="note">Six of the nine examples</span></div>
   <figure class="fig" style="margin:0">
     <img src="img/range.jpg" width="1280" height="500" alt="Six builds: a liquid-cooled PC, a Raspberry Pi 5 at real scale, a rocket engine, a turbofan cut open, a two-bedroom house and the PC exploded in Dissect mode.">
     <figcaption class="figcap"><span><b>FIG. 2</b> · PC, Pi 5, rocket engine, turbofan section, house, exploded PC</span><span>Showcase / Dissect</span></figcaption>
@@ -159,7 +159,7 @@
 
 <div class="cta">
   <div>
-    <h2 id="the-guide-goes-deeper-than-this-page">The guide goes deeper than this page.</h2>
+    <h2 id="the-guide-covers-more-than-this-page">The guide covers more than this page.</h2>
     <p>Every operation, the program format, printing, exports and the model setup.</p>
   </div>
   <div class="actions">

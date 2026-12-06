@@ -40,7 +40,7 @@
   </header>
   <main id="main">
 <div class="doc"><aside class="toc" aria-label="On this page"><p class="t">On this page</p><ul><li><a href="#buildprogram">BuildProgram</a></li><li><a href="#operations">Operations</a></li><li><a href="#materials">Materials</a></li><li><a href="#import-formats">Import formats</a></li><li><a href="#exports">Exports</a></li><li><a href="#command-line-tools">Command-line tools</a></li><li><a href="#mcp-tools">MCP tools</a></li><li><a href="#environment">Environment</a></li><li><a href="#fixed-limits">Fixed limits</a></li><li><a href="#files-on-disk">Files on disk</a></li></ul></aside><article class="prose"><h1 id="reference">Reference</h1>
-<p>The tables behind the workshop. Everything here is generated from, or checked against, the kernel and its op table; <code>python -c "from replicator.llm import client; print(client.op_reference())"</code> prints the live list.</p>
+<p>The tables behind the workshop. This page takes its tables from the kernel and its op table; <code>python -c "from replicator.llm import client; print(client.op_reference())"</code> prints the live list.</p>
 <h2 id="buildprogram">BuildProgram</h2>
 <p>One JSON document is the whole model. Operations run in order; placement applies last. Coordinates are Y-up, right-handed, in the program's units (millimetres by default).</p>
 <pre><code class="language-json">{
@@ -209,7 +209,7 @@
 </table>
 <p>The one recipe, <code>print_in_place_hinge</code>, takes <code>length</code> and optional <code>leaf_width</code> (15), <code>thickness</code> (3), <code>clearance</code> (0.4) and <code>knuckles</code> (5).</p>
 <h2 id="materials">Materials</h2>
-<p>47 presets in five groups. A preset id that names a substance in the density table gets a computed mass; any other mass is flagged.</p>
+<p>47 presets in six groups. A preset id that names a substance in the density table gets a computed mass; the status bar flags any other mass.</p>
 <table>
 <thead>
 <tr>
@@ -219,30 +219,34 @@
 </thead>
 <tbody>
 <tr>
+<td>Aerospace</td>
+<td><code>titanium_ti6al4v</code>, <code>titanium_blasted</code>, <code>titanium_heat_tint</code>, <code>inconel_718</code>, <code>inconel_heat</code>, <code>aluminium_7075_black</code>, <code>aluminium_7075</code>, <code>steel_maraging</code>, <code>tungsten</code>, <code>carbon_cfrp_twill</code>, <code>peek</code>, <code>kevlar</code>, <code>tps_tile</code>, <code>steel_cerakote_black</code>, <code>steel_cerakote_fde</code></td>
+</tr>
+<tr>
 <td>Metal</td>
-<td><code>aluminium_7075</code>, <code>aluminium_7075_black</code>, <code>brushed_aluminium</code>, <code>anodised_blue</code>, <code>anodised_red</code>, <code>steel</code>, <code>steel_cerakote_black</code>, <code>steel_cerakote_fde</code>, <code>steel_maraging</code>, <code>titanium</code>, <code>titanium_blasted</code>, <code>titanium_heat_tint</code>, <code>titanium_ti6al4v</code>, <code>inconel_718</code>, <code>inconel_heat</code>, <code>brass</code>, <code>copper</code>, <code>chrome</code>, <code>gunmetal</code>, <code>cast_iron</code>, <code>gold</code>, <code>tungsten</code></td>
+<td><code>steel</code>, <code>brushed_aluminium</code>, <code>chrome</code>, <code>titanium</code>, <code>gunmetal</code>, <code>cast_iron</code>, <code>copper</code>, <code>brass</code>, <code>gold</code>, <code>anodised_blue</code>, <code>anodised_red</code></td>
 </tr>
 <tr>
 <td>Polymer</td>
-<td><code>abs_black</code>, <code>abs_white</code>, <code>peek</code>, <code>rubber</code>, <code>polycarbonate_clear</code></td>
+<td><code>abs_white</code>, <code>abs_black</code>, <code>rubber</code>, <code>carbon_fibre</code>, <code>ceramic</code>, <code>clay</code></td>
 </tr>
 <tr>
-<td>Composite</td>
-<td><code>carbon_fibre</code>, <code>carbon_cfrp_twill</code>, <code>kevlar</code></td>
+<td>Paint</td>
+<td><code>paint_orange</code>, <code>paint_red</code>, <code>paint_yellow</code>, <code>paint_green</code>, <code>paint_blue</code>, <code>paint_white</code></td>
 </tr>
 <tr>
 <td>Glass</td>
-<td><code>glass_clear</code>, <code>glass_smoked</code>, <code>glass_frosted</code>, <code>acrylic_tinted_blue</code></td>
+<td><code>glass_clear</code>, <code>glass_smoked</code>, <code>glass_frosted</code>, <code>polycarbonate_clear</code>, <code>acrylic_tinted_blue</code></td>
 </tr>
 <tr>
-<td>Paint and glow</td>
-<td><code>paint_white</code>, <code>paint_blue</code>, <code>paint_green</code>, <code>paint_orange</code>, <code>paint_red</code>, <code>paint_yellow</code>, <code>ceramic</code>, <code>clay</code>, <code>tps_tile</code>, <code>glow_holo</code>, <code>glow_ember</code>, <code>glow_plasma</code>, <code>glow_reactor</code></td>
+<td>Glow</td>
+<td><code>glow_holo</code>, <code>glow_ember</code>, <code>glow_plasma</code>, <code>glow_reactor</code></td>
 </tr>
 </tbody>
 </table>
 <p>A material entry carries <code>base_color</code> (linear RGB), <code>metalness</code>, <code>roughness</code>, and optional <code>clearcoat</code>. Glass presets also carry transmission and thickness. GLB export writes the PBR values; clear coat is a live-view and Cycles feature only.</p>
 <h2 id="import-formats">Import formats</h2>
-<p>24 extensions, four routes. Archives unpack into a new folder with path, size and count checks, and are never executed.</p>
+<p>24 extensions, four routes. Archives unpack into a new folder with path, size and count checks. Replicator never executes them.</p>
 <table>
 <thead>
 <tr>
@@ -269,7 +273,7 @@
 </tr>
 </tbody>
 </table>
-<p>STL and 3MF are treated as Z-up. Everything is normalised to Y-up and millimetres.</p>
+<p>The importer treats STL and 3MF as Z-up. The importer normalises everything to Y-up and millimetres.</p>
 <h2 id="exports">Exports</h2>
 <table>
 <thead>
@@ -361,7 +365,7 @@
 </tbody>
 </table>
 <h2 id="mcp-tools">MCP tools</h2>
-<p><code>replicator-mcp</code> serves these over stdio. Every write is validated and built before it lands.</p>
+<p><code>replicator-mcp</code> serves these over stdio. The server validates and builds every write before it reaches the file.</p>
 <table>
 <thead>
 <tr>
@@ -424,7 +428,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>REPLICATOR_MCP_ROOT</code> confines every tool to one folder. The previous file is kept as <code>&lt;name&gt;.prev.json</code>; a window with the file open reloads it and keeps one undo step.</p>
+<p><code>REPLICATOR_MCP_ROOT</code> confines every tool to one folder. The server keeps the previous file as <code>&lt;name&gt;.prev.json</code>; a window with the file open reloads it and keeps one undo step.</p>
 <h2 id="environment">Environment</h2>
 <table>
 <thead>

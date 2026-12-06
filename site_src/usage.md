@@ -15,7 +15,7 @@ The `app` extra brings the Qt Quick 3D window; `mcp` brings the agent server. Py
 pipx upgrade replicator-workshop
 ```
 
-The start screen lists nine examples, from a Raspberry Pi 5 at real scale to a two-bedroom house. Open one and the workshop fills: the object list on the right, the timeline along the bottom, the specify box at the bottom centre.
+The start screen lists nine examples, including a Raspberry Pi 5 at real scale and a two-bedroom house. Open one and the workshop fills: the object list on the right, the timeline along the bottom, the specify box at the bottom centre.
 
 ## The workspace
 
@@ -42,7 +42,7 @@ The start screen lists nine examples, from a Raspberry Pi 5 at real scale to a t
 | `Shift+Space` | Disassemble (play backward) |
 | `Left` / `Right` | Previous / next build step |
 | `H` / `F` | Frame everything / frame the selection |
-| `F1`–`F4` | Perspective, top, right, front views |
+| `F1` to `F4` | Perspective, top, right, front views |
 | `W` / `D` | Move gizmo / measure two points |
 | `X` | Section cut: off, X, Y, Z |
 | `Shift+X` | Keep the other side of the cut |
@@ -68,29 +68,30 @@ The start screen lists nine examples, from a Raspberry Pi 5 at real scale to a t
 
 Type what you want and press Replicate. The model writes a blueprint (parts, sizes, materials), then a BuildProgram (ordered operations). Validation and the kernel run before anything reaches the screen. Errors go back to the model for up to two repair rounds.
 
-To change one part, select it and press `Ctrl+E`, then describe the change. The edit is scoped to that component's operations: a change outside the scope is refused and sent back to the model as an error. Every accepted change is a new version, so undo crosses sessions.
+To change one part, select it and press `Ctrl+E`, then describe the change. Replicator scopes the edit to that component's operations: it refuses a change outside the scope and sends it back to the model as an error. Every accepted change is a new version, so undo crosses sessions.
 
-Edits in the specify box arrive as JSON Patches. If the program changed while the model worked, the result is dropped, never merged over your work.
+Edits in the specify box arrive as JSON Patches. If the program changed while the model worked, Replicator drops the result instead of merging it over your work.
 
 ## Materials
 
-The shelf has 47 presets in five groups:
+The shelf has 47 presets in six groups:
 
 | Group | Examples |
 |---|---|
-| Metal | Aluminium 7075 and 6061 finishes, steels including maraging and Cerakote, titanium Ti-6Al-4V and heat tint, Inconel 718, brass, copper, chrome, gunmetal, cast iron, gold, tungsten |
-| Polymer | ABS black and white, PEEK, rubber, polycarbonate |
-| Composite | Carbon fibre twill, CFRP, Kevlar |
-| Glass | Clear, smoked, frosted, tinted acrylic |
-| Paint and glow | Five paint colours, thermal protection tiles, and holo, ember, plasma and reactor glows |
+| Aerospace | Ti-6Al-4V, bead-blasted and heat-tinted titanium, Inconel 718, 7075-T6, maraging steel, tungsten, CFRP twill, PEEK, Kevlar, thermal tiles, Cerakote |
+| Metal | Steel, brushed aluminium, chrome, titanium, gunmetal, cast iron, copper, brass, gold, anodised blue and red |
+| Polymer | ABS white and black, rubber, carbon fibre, ceramic, clay |
+| Paint | Six paint colours |
+| Glass | Clear, smoked, frosted, polycarbonate, tinted acrylic |
+| Glow | Holo, ember, plasma, reactor |
 
-A preset whose id contains a substance the density table knows gets a computed mass. Anything else is flagged with `*` in the status bar, never hidden.
+A preset whose id contains a substance the density table knows gets a computed mass. The status bar flags anything else with `*`; it never hides an assumption.
 
 ## Printing
 
-1. Set your printer bed in Preferences, or add a custom bed. With no active printer, exports are not gated.
-2. The STL and 3MF export is refused when the build does not fit. The message names the axis, the millimetres over and the scale that would fit. Nothing is clipped silently.
-3. Fit check, orient to fit and scale to fit are in the Print menu. A 1:50 replica is a normal case; the tools work in millimetres.
+1. Add your printer to `services.json` under `printers` and name it in `active_printer`. The status bar shows the active printer. Replicator does not gate exports when no printer is active.
+2. Replicator refuses the STL and 3MF export when the build does not fit. The message names the axis, the millimetres over and the scale that would fit. It never clips a build silently.
+3. Agents can call `fit_check` for fit and orientation, and `scale_for_printer` for a scaled copy that fits. A 1:50 replica is a normal case; the tools work in millimetres.
 
 From a checkout, measure printability and slice:
 
@@ -140,7 +141,7 @@ replicator-mcp
 
 The server speaks MCP over stdio. Tools: `op_reference`, `read_program`, `write_program`, `patch_program`, `build_report`, `export`, `drawing_sheet`, `specify`, `engines`, `reverse`, `printers`, `fit_check`, `scale_for_printer`.
 
-Every write is validated and built before it replaces the program file, and the previous version is kept as `<name>.prev.json`. A window with the same file open reloads it, and the edit lands as one undo step. Set `REPLICATOR_MCP_ROOT` to keep an agent inside one folder; every tool then refuses a path outside it.
+The server validates and builds every write before it replaces the program file, and keeps the previous version as `<name>.prev.json`. A window with the same file open reloads it, and the edit becomes one undo step. Set `REPLICATOR_MCP_ROOT` to keep an agent inside one folder; every tool then refuses a path outside it.
 
 ## Models
 
@@ -160,12 +161,12 @@ More engines go in `services.json` (`~/.config/Replicator/`, or `$REPLICATOR_SER
                {"name": "hosted", "url": "https://api.example.com/v1", "model": "big", "key_env": "EXAMPLE_KEY"}]}
 ```
 
-`"constrained": true` on an endpoint, or `REPLICATOR_CONSTRAINED=1`, asks the server for schema-constrained JSON on the blueprint call. It is off by default: the published evidence found plain JSON more accurate, so measure it with the benchmark before keeping it on.
+`"constrained": true` on an endpoint, or `REPLICATOR_CONSTRAINED=1`, asks the server for schema-constrained JSON on the blueprint call. It is off by default. Measure it with the benchmark before keeping it on.
 
 ## Graphics and limits
 
 The window draws on the Intel iGPU when an NVIDIA card is present, so the card's memory stays free for a local model. `REPLICATOR_GPU=any` turns that off; `REPLICATOR_GPU=igpu` forces it; `--software` draws on the CPU with Mesa llvmpipe.
 
-Rebuilds take 10 to 60 ms because each operation is cached by a hash of its inputs. Cycles stills and slicing run on the CPU with CUDA hidden.
+Rebuilds take 10 to 60 ms because the kernel caches each operation by a hash of its inputs. Cycles stills and slicing run on the CPU with CUDA hidden.
 
-Known limits: no fluid or structural simulation; STEP is tested on one SolidWorks part, not yet on large assemblies; `round` erodes then regrows, so features thinner than twice its radius vanish and the kernel says so; joints are not program data, so exported simulator links are fixed to a base.
+Known limits: no fluid or structural simulation; STEP is tested on one SolidWorks part, not yet on large assemblies; `round` erodes then regrows, so features thinner than twice its radius vanish and the kernel says so; joints are not program data, so the exporter fixes every simulator link to a base.

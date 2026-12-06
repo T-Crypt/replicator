@@ -106,10 +106,10 @@ $body
     <dl class="tb">
       <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
       <div><dt>Drawing</dt><dd>$drawing</dd></div>
-      <div><dt>Dwg no.</dt><dd>R-0$sheet</dd></div>
+      <div><dt>Dwg no.</dt><dd>$dwg</dd></div>
       <div><dt>Rev</dt><dd>$version</dd></div>
       <div><dt>Scale</dt><dd>1:1</dd></div>
-      <div><dt>Sheet</dt><dd>$sheet of 5</dd></div>
+      <div><dt>Sheet</dt><dd>$sheet_label</dd></div>
     </dl>
   </footer>
 </div>
@@ -206,6 +206,7 @@ def main() -> int:
             canonical=f"{BASE}/" + ("" if page["slug"] == "index" else page["slug"] + ".html"),
             og=OG, repo=REPO, version=v, nav=nav_html(page["nav"]), body=inner,
             drawing=html.escape(page["drawing"]), sheet=page["sheet"],
+            dwg=page.get("dwg", f"R-0{page['sheet']}"), sheet_label=f"{page['sheet']} of 5",
         )
         out = SITE / ("index.html" if page["slug"] == "index" else page["slug"] + ".html")
         out.write_text(doc)
@@ -219,7 +220,7 @@ def main() -> int:
             title="Sheet not found", desc="This page does not exist.",
             canonical=f"{BASE}/404.html", og=OG, repo=REPO, version=v,
             nav=nav_html(""), body=f'<div class="doc-no-toc"><article class="prose">{body}</article></div>',
-            drawing="Sheet not found", sheet="—",
+            drawing="Sheet not found", sheet="", dwg="R-404", sheet_label="N/A",
         )
         (SITE / "404.html").write_text(doc)
         written.append("404.html")
