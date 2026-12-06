@@ -129,6 +129,9 @@ def test_knowledge_cards_are_picked_by_subject():
     assert knowledge.pick("a cross-plane V8 engine I can take apart")[0].name == "v8_engine"
     assert [c.name for c in knowledge.pick("Theo Jansen's strandbeest walking machine")] == ["linkage_walker"]
     assert knowledge.pick("the retractable landing gear of a Cessna 337")[0].name == "landing_gear"
+    assert knowledge.pick("a bracket bolted with M4 screws into heat set inserts")[0].name == "fasteners"
+    assert knowledge.pick("a pulley on a 608 bearing")[0].name == "bearings"
+    assert knowledge.pick("a print in place hinge for FDM")[0].name == "fdm_rules"
     assert knowledge.pick("a ceramic teapot") == []
 
 
