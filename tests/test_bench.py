@@ -182,3 +182,65 @@ def test_report_prints_tables_with_the_expected_mean(tmp_path):
 
 def test_report_on_an_empty_outdir_says_so(tmp_path):
     assert "no results" in tools.bench.report(tmp_path)
+
+
+def bracket_program(p: dict, fit: str | None = None) -> dict:
+    """The bracket built the intended way: a plate and the `hole` op at the stated size and fit."""
+    w, d, t, n = p["w"], p["d"], p["t"], p["n"]
+    xs = [-w / 2 + 10, w / 2 - 10]
+    pts = [[x, 0, 0] for x in xs] if n == 2 else [[x, 0, z] for x in xs for z in (-d / 2 + 8, d / 2 - 8)]
+    return {"version": 1, "name": "Bracket", "units": "mm", "ops": [
+        {"id": "plate", "op": "box", "label": "Bracket plate", "params": {"size": [w, t, d]}},
+        {"id": "holes", "op": "hole", "label": "Bolt holes", "input": "plate",
+         "params": {"size": p["size"], "fit": fit or p["fit"], "at": pts}}]}
+
+
+def test_bracket_passes_only_with_the_iso_273_diameter_for_the_stated_fit():
+    from bench.tasks import bracket
+    for seed in (13, 14, 15, 21):
+        inst = bracket.instance(seed)
+        right = score(bracket_program(inst.params), inst)
+        assert right["score"] == 1.0, (seed, right)
+        wrong_fit = next(f for f in ("close", "normal", "loose") if f != inst.params["fit"])
+        wrong = score(bracket_program(inst.params, wrong_fit), inst)
+        vol = next(a for a in wrong["assertions"] if a["kind"] == "volume")
+        assert not vol["passed"], (seed, wrong_fit, vol)
+
+
+def hinge_program(L: float, gap: float) -> dict:
+    """Two leaves and a pin, separated by `gap` mm."""
+    return {"version": 1, "name": "Hinge", "units": "mm", "ops": [
+        {"id": "a", "op": "box", "label": "Left leaf", "params": {"size": [L, 2, 15], "translate": [0, 1, -8.5 - gap]}},
+        {"id": "b", "op": "box", "label": "Right leaf", "params": {"size": [L, 2, 15], "translate": [0, 1, 8.5 + gap]}},
+        {"id": "p", "op": "cylinder", "label": "Hinge pin", "params": {"radius": 1, "height": L, "rotate": [0, 0, 90],
+                                                                         "translate": [0, 1, 0]}}]}
+
+
+def test_hinge_grades_the_clearance_between_moving_parts_with_min_gap():
+    from bench.tasks import hinge
+    inst = hinge.instance(13)
+    L = inst.params["L"]
+    ok = score(hinge_program(L, 0.4), inst)
+    fused = score(hinge_program(L, 0.0), inst)
+    gap_ok = next(a for a in ok["assertions"] if a["kind"] == "gap")
+    gap_bad = next(a for a in fused["assertions"] if a["kind"] == "gap")
+    assert gap_ok["passed"] and not gap_bad["passed"], (gap_ok, gap_bad)
+
+
+def _rows(path, engine, task, results):
+    path.mkdir(parents=True, exist_ok=True)
+    with (path / "results.jsonl").open("a") as f:
+        for i, (sc, ok) in enumerate(results):
+            f.write(json.dumps({"engine": engine, "task": task, "seed": i, "score": sc, "gate": ok}) + "\n")
+
+
+def test_gate_fails_when_the_mean_drops_or_invalidity_rises(tmp_path, capsys):
+    base, now = tmp_path / "base", tmp_path / "now"
+    _rows(base / "local", "local", "flange", [(1.0, True), (0.8, True), (0.9, True), (0.0, False)])
+    assert tools.bench.summary(base)["local"]["flange"] == {"n": 4, "mean": 0.675, "ir": 0.25}
+    assert tools.bench.gate(base, tmp_path / "b.json", 0.05, write=True) == 0
+    _rows(now / "local", "local", "flange", [(1.0, True), (0.8, True), (0.9, True), (0.0, False)])
+    assert tools.bench.gate(now, tmp_path / "b.json", 0.05, write=False) == 0
+    _rows(now / "local", "local", "flange", [(0.0, False), (0.0, False)])     # a worse prompt: two more failures
+    assert tools.bench.gate(now, tmp_path / "b.json", 0.05, write=False) == 1
+    assert "WORSE local flange" in capsys.readouterr().out

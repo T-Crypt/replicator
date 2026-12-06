@@ -5,6 +5,7 @@ collect one JSON line per trial; report reads the collected lines back as markdo
     .venv/bin/python -m tools.bench score replicator/fixtures/house_two_bed.json --task house --seed 13
     .venv/bin/python -m tools.bench prompt --task flange --seed 13
     .venv/bin/python -m tools.bench report --out bench/results
+    .venv/bin/python -m tools.bench gate --out bench/results --baseline bench/baseline.json [--write]
 
 Scoring is deterministic: the same program and the same task seed give the same score, whatever model
 dreamed the program up.
@@ -133,7 +134,7 @@ def report(out: Path) -> str:
         engines: dict[tuple[str, str], list[dict]] = {}
         for r in by_task[task]:
             engines.setdefault((str(r["engine"]), str(r.get("model", ""))), []).append(r)
-        head = ["engine (model)"] + [f"seed {s}" for s in seeds] + ["mean", "min", "max", "gate"]
+        head = ["engine (model)"] + [f"seed {s}" for s in seeds] + ["mean", "min", "max", "gate", "IR"]
         lines.append("| " + " | ".join(head) + " |")
         lines.append("|" + "---|" * len(head))
         for (engine, model) in sorted(engines):
@@ -142,8 +143,9 @@ def report(out: Path) -> str:
             cells = [f"{by_seed[s]['score']:.2f}" if s in by_seed else "-" for s in seeds]
             sc = [r["score"] for r in rs]
             gates = f"{sum(1 for r in rs if r['gate'])}/{len(rs)}"
+            ir = 1 - sum(1 for r in rs if r["gate"]) / len(rs)
             lines.append(f"| {engine} ({model}) | " + " | ".join(cells) + " | "
-                         f"{sum(sc) / len(sc):.3f} | {min(sc):.2f} | {max(sc):.2f} | {gates} |")
+                         f"{sum(sc) / len(sc):.3f} | {min(sc):.2f} | {max(sc):.2f} | {gates} | {ir:.0%} |")
         lines.append("")
     engines = sorted({(str(r["engine"]), str(r.get("model", ""))) for r in rows})
     lines += ["## Overall (mean score per engine, across tasks)", ""]
@@ -160,6 +162,54 @@ def report(out: Path) -> str:
         allm = sum(per_task.values()) / len(per_task) if per_task else 0.0
         lines.append(f"| {engine} ({model}) | " + " | ".join(cells) + f" | {allm:.3f} |")
     return "\n".join(lines) + "\n"
+
+
+def summary(out: Path) -> dict:
+    """Per engine and task: trials, mean score and invalidity rate (IR: the share of trials that fail the gate,
+    as Text2CAD-Bench reports it). Read CD-style scores together with IR: a low IR on few survivors flatters."""
+    acc: dict = {}
+    for r in _read_rows(out):
+        cell = acc.setdefault(str(r["engine"]), {}).setdefault(str(r["task"]), [])
+        cell.append(r)
+    return {e: {t: {"n": len(rs), "mean": round(sum(r["score"] for r in rs) / len(rs), 4),
+                    "ir": round(1 - sum(1 for r in rs if r["gate"]) / len(rs), 4)} for t, rs in tasks_.items()}
+            for e, tasks_ in acc.items()}
+
+
+def gate(out: Path, baseline: Path, tol: float, write: bool) -> int:
+    """FR-AI-9: a model or prompt change that lowers the pass rate does not ship. Compare the results under `out`
+    with a saved baseline; exit 1 when any engine's task mean drops, or its IR rises, by more than `tol`."""
+    now = summary(out)
+    if not now:
+        print(f"error: no results under {out}", file=sys.stderr)
+        return 2
+    if write:
+        baseline.parent.mkdir(parents=True, exist_ok=True)
+        baseline.write_text(json.dumps(now, indent=1, sort_keys=True) + "\n")
+        print(f"baseline written: {baseline}")
+        return 0
+    if not baseline.is_file():
+        print(f"error: no baseline at {baseline}; record one with --write", file=sys.stderr)
+        return 2
+    base = json.loads(baseline.read_text())
+    bad = []
+    for engine, tasks_ in now.items():
+        for task, cur in tasks_.items():
+            ref = base.get(engine, {}).get(task)
+            if ref is None:
+                print(f"new    {engine} {task}: mean {cur['mean']:.3f}, IR {cur['ir']:.0%} (no baseline)")
+                continue
+            dm, di = cur["mean"] - ref["mean"], cur["ir"] - ref["ir"]
+            worse = dm < -tol or di > tol
+            print(f"{'WORSE ' if worse else 'ok    '}{engine} {task}: mean {ref['mean']:.3f} -> {cur['mean']:.3f}, "
+                  f"IR {ref['ir']:.0%} -> {cur['ir']:.0%}")
+            if worse:
+                bad.append(f"{engine}/{task}")
+    if bad:
+        print(f"gate: FAIL ({', '.join(bad)} worse by more than {tol})")
+        return 1
+    print("gate: pass")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -180,7 +230,14 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--seed", type=int, required=True)
     e = sub.add_parser("report", help="markdown tables over the collected results")
     e.add_argument("--out", default="bench/results")
+    e = sub.add_parser("gate", help="fail when results are worse than a saved baseline (FR-AI-9)")
+    e.add_argument("--out", default="bench/results")
+    e.add_argument("--baseline", default="bench/baseline.json")
+    e.add_argument("--tol", type=float, default=0.05)
+    e.add_argument("--write", action="store_true", help="record the current results as the baseline")
     a = ap.parse_args(argv)
+    if a.cmd == "gate":
+        return gate(Path(a.out), Path(a.baseline), a.tol, a.write)
     if a.cmd == "run":
         return run(a.engine, a.task, a.seed, a.trials, Path(a.out))
     if a.cmd == "score":

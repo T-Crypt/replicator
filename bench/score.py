@@ -134,7 +134,31 @@ def m_top_of(built: Built, a: dict) -> tuple[bool, str]:
     return lo <= top <= hi, f"top {top:.0f} vs {lo:g}..{hi:g}"
 
 
+def m_solids(built: Built, a: dict) -> tuple[bool, str]:
+    n = len(solids(built))
+    return n >= int(a["min"]), f"{n} solids vs >= {a['min']}"
+
+
+def m_gap(built: Built, a: dict) -> tuple[bool, str]:
+    """Every pair of solids stays at least `min` mm apart (manifold min_gap): moving parts printed in place must not
+    touch, or they fuse on the bed. Pairs further apart than `search` mm are not measured."""
+    ss = solids(built)
+    want, search = float(a["min"]), float(a.get("search", 5.0))
+    worst = None
+    for i in range(len(ss)):
+        for j in range(i + 1, len(ss)):
+            g = ss[i].manifold.min_gap(ss[j].manifold, search)
+            if worst is None or g < worst[0]:
+                worst = (g, ss[i].label or ss[i].id, ss[j].label or ss[j].id)
+    if worst is None:
+        return False, "fewer than two solids"
+    g, x, y = worst
+    return g >= want, f"closest {g:.2f} mm ({x} to {y}) vs >= {want:g}"
+
+
 MEASURES: dict[str, Callable[[Built, dict], tuple[bool, str]]] = {
+    "solids": m_solids,
+    "gap": m_gap,
     "size": m_size,
     "size_range": m_size_range,
     "genus": m_genus,
