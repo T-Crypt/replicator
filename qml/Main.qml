@@ -64,6 +64,7 @@ ApplicationWindow {
     property bool showReference: true
     property bool focusMode: false               // F11: the viewport alone
     property real rightWidth: 380
+    readonly property real rightMax: Math.max(300, Math.min(620, window.width - 560))
     property int rightTab: 0
     Settings {
         category: "workspace"
@@ -245,7 +246,7 @@ ApplicationWindow {
             required property var modelData
             sequence: modelData.keys
             context: Qt.WindowShortcut
-            enabled: !commander.visible && !preferences.visible
+            enabled: !commander.visible && !preferences.visible && !sources.visible && !agentPrompt.visible
             onActivated: if (modelData.enabled === undefined || modelData.enabled()) modelData.run()
         }
     }
@@ -347,7 +348,8 @@ ApplicationWindow {
                 spacing: 7; Layout.rightMargin: 10
                 Icon { name: "spin"; size: 15; color: Theme.accentHi; anchors.verticalCenter: parent.verticalCenter
                        RotationAnimation on rotation { running: studio.busy !== ""; from: 0; to: 360; duration: 1100; loops: Animation.Infinite } }
-                Text { text: studio.busy; color: Theme.accentHi; font.pixelSize: Theme.fsSmall; font.family: Theme.sans
+                Text { visible: !window.narrow; text: studio.busy; color: Theme.accentHi
+                       font.pixelSize: Theme.fsSmall; font.family: Theme.sans
                        anchors.verticalCenter: parent.verticalCenter }
             }
             Rectangle {   // Commander entry
@@ -753,7 +755,7 @@ ApplicationWindow {
         Rectangle {
             id: rightDock
             Layout.fillHeight: true
-            Layout.preferredWidth: window.chrome && window.showRight && !window.empty ? window.rightWidth : 0
+            Layout.preferredWidth: window.chrome && window.showRight && !window.empty ? Math.min(window.rightWidth, window.rightMax) : 0
             visible: Layout.preferredWidth > 0
             clip: true
             color: Theme.panel
@@ -767,7 +769,7 @@ ApplicationWindow {
                 property real startX: 0
                 property real startW: 0
                 onPressed: (m) => { startX = mapToItem(null, m.x, 0).x; startW = window.rightWidth }
-                onPositionChanged: (m) => { if (pressed) window.rightWidth = Math.max(300, Math.min(620, startW - (mapToItem(null, m.x, 0).x - startX))) }
+                onPositionChanged: (m) => { if (pressed) window.rightWidth = Math.max(300, Math.min(window.rightMax, startW - (mapToItem(null, m.x, 0).x - startX))) }
                 Rectangle { anchors.centerIn: parent; width: 2; height: parent.height; color: Theme.accent; opacity: grip.containsMouse || grip.pressed ? 0.7 : 0 }
             }
             SplitView {

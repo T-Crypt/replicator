@@ -72,7 +72,7 @@ Item {
                 text: "Every water-loop number is cited.  <a href=\"sources\">Sources and limits</a>"
                 color: Theme.faint; linkColor: Theme.accentHi
                 font.pixelSize: Theme.fsTiny; font.family: Theme.sans
-                textFormat: Text.RichText
+                textFormat: Text.StyledText
                 onLinkActivated: w.runAction("sources")
             }
             Item { width: 1; height: 30 }

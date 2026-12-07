@@ -59,6 +59,8 @@ card and in `replicator/core/cooling.py` come from this list.
 - A clog rate for opaque or pastel coolant.
 - A parallel-loop starvation threshold or a flow split. The cited test measured temperatures only.
 - A top-exhaust radiator heating other components by a stated amount.
+- A hard 15 K water-to-air limit or a hard 55 C coolant limit. The audit uses 10 K and 50 C as design targets, 15 K
+  and 55 C as review lines, and the cited 60 C component limit and 0.8 bar static test as hard limits.
 - A universal radiator watt rating. A vendor rating without delta-T, fan speed and flow is not a thermal capacity.
 
 ## Product data used for proportions

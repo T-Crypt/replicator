@@ -28,7 +28,7 @@ Popup {
     component Para: Text {
         width: parent.width
         color: Theme.text; font.pixelSize: Theme.fs; font.family: Theme.sans
-        lineHeight: 1.35; wrapMode: Text.WordWrap; textFormat: Text.RichText
+        lineHeight: 1.35; wrapMode: Text.WordWrap; textFormat: Text.StyledText
         linkColor: Theme.accentHi
         onLinkActivated: (url) => Qt.openUrlExternally(url)
     }

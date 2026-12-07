@@ -88,7 +88,7 @@ Popup {
         ListView {
             id: list
             width: parent.width
-            height: Math.min(contentHeight + 12, 420)
+            height: Math.min(contentHeight + 12, 360)
             topMargin: 6; bottomMargin: 6
             clip: true
             model: cmd.results
