@@ -63,6 +63,17 @@ GEOMETRY CONVENTIONS (follow exactly)
 - "label" is the human callout in Title Case ("Reverser Cascade Vanes"), never the id.
 - 8 to 30 ops. Ids unique, inputs only reference EARLIER ids. Every material key used must be defined.
 
+Fluid lines and flow (optional, for coolant, fuel, oil or current):
+- A pipe op may have "path": [[x,y,z], ...], the centre line. The viewer draws direction arrows along it.
+- Optional top-level "flow": {"medium": "coolant" | "water" | "fuel" | "oil" | "current",
+  "rate_lph": 120, "path": ["reservoir", "gpu_block", "cpu_block", "radiator"], "color": [0.05, 0.8, 1.0]}.
+  "path" lists component ids in flow order; a pipe that runs the other way is reversed.
+- For a PC water loop add top-level "cooling" with: heat_sources_w (sustained watts, not TDP), ambient_c,
+  pump {"model": "D5" | "DDC" | "EK DDC 4.1"}, flow_lph, radiators [{"slots", "thickness_mm", "fans",
+  "fan_pressure_mm_h2o"}], tube {"od_mm", "id_mm", "hard"}, fittings {"thread": "G1/4", "tube_od_mm"},
+  coolant {"type": "premix", "inhibitor": true, "biocide": true}, ports {"fill", "drain", "pump_inlet",
+  "reservoir_level"}, wetted_metals. The critic checks it; do not invent pressure drops.
+
 Reply with ONE ```json block holding the whole program and nothing after it.
 
 {{KNOWLEDGE}}

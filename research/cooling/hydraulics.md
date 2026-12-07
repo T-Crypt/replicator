@@ -1,3 +1,6 @@
+> Audit note, 2026-12-07: the conservative values used by `replicator/core/cooling.py` are in
+> `docs/COOLING-SOURCES.md`. This file keeps the raw quotes and also lists claims the audit does not use.
+
 # PC custom-loop hydraulics: sourced values
 
 All URLs were fetched and checked on 2026-12-07. "Type" is vendor-spec, independent-test, standard, or engineering-textbook. Quotes are exact; units are as printed.

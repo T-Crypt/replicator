@@ -1,3 +1,6 @@
+> Audit note, 2026-12-07: the conservative values used by `replicator/core/cooling.py` are in
+> `docs/COOLING-SOURCES.md`. This file keeps the raw quotes and also lists claims the audit does not use.
+
 # PC custom-loop water cooling: cited thermal data
 
 Compiled 2026-12-07 for Replicator knowledge cards and deterministic checks.

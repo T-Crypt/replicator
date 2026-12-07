@@ -30,7 +30,7 @@ card and in `replicator/core/cooling.py` come from this list.
 
 | Fact | Value used | Conditions | Source | Type | URL |
 |---|---|---|---|---|---|
-| Radiator measured heat rejection | 142.8 W at 30 cfm, 177.1 W at 45 cfm, 1.0 gpm | Original Black Ice, 2004 test | Overclockers | measured | https://www.overclockers.com/black-ice-radiator/ |
+| Radiator measured heat rejection | 160 W at 1.0 gpm with 39 cfm; table points 142.8 W at 30 cfm and 177.1 W at 45 cfm | Original Black Ice, 2004 test | Overclockers | measured | https://www.overclockers.com/black-ice-radiator/ |
 | Radiator measured heat rejection | 169.2 W at 30 cfm, 211.4 W at 45 cfm, 232.5 W at 61 cfm, 1.0 gpm | Black Ice Pro, 2004 test | Overclockers | measured | https://www.overclockers.com/black-ice-pro-radiator/ |
 | Conservative sizing | 120 W per 120 mm slot at 10 C water-to-air | Replicator margin below the measured points | derived from Overclockers | engineering rule | same |
 | Thick-core sizing | 160 W per 120 mm slot at 10 C only with a fan rated at least 2.0 mm H2O | 45 mm class core | derived from Overclockers and Noctua | engineering rule | same |
