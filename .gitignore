@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 *.replicator/
 out/
+dist/
+build/
+*.egg-info/

@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import Property, QCoreApplication, QObject, QFileSystemWatcher, QTimer, QUrl, Signal, Slot
 
 from .. import config, voice
-from ..core import assembly, critique, drawing, explain, importers, materials, physics, reverse
+from ..core import assembly, critique, drawing, explain, flow, importers, materials, physics, reverse
 from ..core import export as exporter
 from ..core.evaluate import EvalError, Evaluator, RawMesh, bounds
 from ..core.ops_engineering import HOLES
@@ -293,7 +293,7 @@ class Studio(QObject):
 
     @Property("QVariantList", constant=True)
     def engines(self):
-        return list(client.ENGINES)
+        return client.engines()
 
     @Property("QVariantList", notify=reportChanged)
     def ledger(self):
@@ -392,6 +392,36 @@ class Studio(QObject):
     @Property(bool, notify=measuringChanged)
     def measuring(self):
         return self._measuring
+
+    @Property("QVariantList", notify=factsChanged)
+    def flowSegments(self):
+        """Pipe centre lines for the viewport's flow markers: points, direction, colour and visual speed."""
+        if not self._program:
+            return []
+        try:
+            return flow.segments(self._program, self._comps)
+        except Exception:  # noqa: BLE001 - a malformed flow hint must not break the viewport
+            return []
+
+    @Property("QVariantList", notify=factsChanged)
+    def flowMarkers(self):
+        """Static arrow positions along the flow runs: position, tangent, colour and size, plain lists."""
+        if not self._program:
+            return []
+        try:
+            return flow.markers(self._program, self._comps)
+        except Exception:  # noqa: BLE001 - a malformed flow hint must not break the viewport
+            return []
+
+    @Property("QVariantMap", notify=factsChanged)
+    def flowReport(self):
+        """1D hydraulics at the stated flow: velocity, Reynolds number and tube pressure drop, plain numbers."""
+        if not self._program:
+            return {}
+        try:
+            return flow.hydraulic_report(self._program).as_dict()
+        except Exception:  # noqa: BLE001 - a report is optional
+            return {}
 
     @Property("QVariantList", notify=issuesChanged)
     def issues(self):
@@ -564,17 +594,20 @@ class Studio(QObject):
         prev_hashes = {s.hash for s in prev}
         first = not prev
 
+        used: set[str] = set()
+
         def geo(s, phase):
             key = s.hash + "|" + json.dumps(mats.get(s.material), sort_keys=True)
             c = cinfo.get(s.component)
             key += "|" + s.id + "|" + (c.color if c else "") + "|" + (c.label if c else "")
+            used.add(key)
             g = self._geo_cache.get(key)
             if g is None:
                 g = MeshGeometry(s, mats.get(s.material), phase, c.color if c else "#8a8f98",
                                  c.label if c else s.component)
                 g.materialName = s.material or ""
                 self._geo_cache[key] = g
-            g.with_phase(phase)
+            g = g.for_step(phase)
             g.set_offset(offsets.get(s.id, [0, 0, 0]))
             return g
         out = [geo(s, 1 if (first and self._step == 0) or (not first and s.hash not in prev_hashes) else 0)
@@ -583,8 +616,7 @@ class Studio(QObject):
         self._prev_shapes = shapes
         self._shapes = out
         if len(self._geo_cache) > GEO_CACHE_LIMIT:      # scrubbing a parameter leaves a trail of old meshes
-            keep = {id(g) for g in out}
-            self._geo_cache = {k: g for k, g in self._geo_cache.items() if id(g) in keep}
+            self._geo_cache = {k: g for k, g in self._geo_cache.items() if k in used}
             self._ev.trim(EVAL_CACHE_LIMIT)
         self._ops_rows = self._comp_rows = None
         live = [g for g, s in zip(out, shapes)]

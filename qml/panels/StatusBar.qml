@@ -50,12 +50,16 @@ Rectangle {
                           + (m.assumed ? " * " + m.assumed + " part(s) have no recognised material and count as aluminium." : "")
                           + (m.stands === false ? " It would tip over." : m.stands ? " It stands on its footprint." : "")
         }
+        Chip { visible: studio.stepCount > 0 && studio.flowReport.velocity_m_s !== undefined; label: "FLOW"
+               value: (studio.flowReport.flow_lph !== undefined ? Math.round(studio.flowReport.flow_lph) + " L/h · " : "")
+                      + Number(studio.flowReport.velocity_m_s).toFixed(2) + " m/s"
+               valueColor: studio.flowReport.reynolds < 2300 ? Theme.inferred : Theme.text }
         Chip { visible: studio.stepCount > 0; label: "KERNEL"
                value: (sb.st.buildMs !== undefined ? sb.st.buildMs.toFixed(1) : "—") + " ms"
                valueColor: sb.st.buildMs > 120 ? Theme.amber : Theme.text }
         Chip { visible: studio.stepCount > 0; label: "CACHE"
                value: sb.n(sb.st.cacheHits) + " hit · " + sb.n(sb.st.cacheMisses) + " built" }
         Rectangle { width: 1; height: 12; color: Theme.line }
-        Chip { icon: "chip"; label: "DRAWS ON"; value: "iGPU" }
+        Chip { icon: "chip"; label: "RENDER"; value: boot.platform === "win32" ? "D3D11" : "iGPU" }
     }
 }

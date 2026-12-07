@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import QtQuick.Shapes
+import QtQuick.Window
 import QtQml
 import QtCore
 import Replicator.UI
@@ -14,8 +15,10 @@ import "viewport"
 // Every command lives once in `actions`: the menus, the keyboard shortcuts and the Commander all read that list.
 ApplicationWindow {
     id: window
-    width: 1760
-    height: 1020
+    width: Math.min(1760, Screen.desktopAvailableWidth - 40)
+    height: Math.min(1020, Screen.desktopAvailableHeight - 80)
+    minimumWidth: Math.min(980, Screen.desktopAvailableWidth - 40)
+    minimumHeight: Math.min(600, Screen.desktopAvailableHeight - 80)
     visible: true
     title: "Replicator — " + studio.title
     color: Theme.bg
@@ -46,7 +49,6 @@ ApplicationWindow {
     readonly property string part: studio.selectedComponent
     readonly property string partLabel: { const c = studio.components.find(c => c.id === part); return c ? c.label : part }
     readonly property bool idle: studio.busy === ""
-    property alias renderGate: viewport.renderGate   // [DEBUG-rg] harness
     readonly property bool showcase: studio.mode === "showcase"
     readonly property bool present: studio.mode === "present"
     readonly property bool empty: studio.stepCount === 0
@@ -73,22 +75,29 @@ ApplicationWindow {
         property alias rightWidth: window.rightWidth
     }
     readonly property bool chrome: !showcase && !present && !focusMode
+    readonly property bool narrow: width < 1500
+    readonly property bool compact: width < 1320
 
     Component.onCompleted: {
         if (boot.theme) Theme.themeName = boot.theme
         if (boot.accent) Theme.accentName = boot.accent
         if (boot.density) Theme.density = boot.density
-        if (boot.ui === "commander" || boot.ui === "preferences" || boot.ui === "context") bootUi.start()
+        if (boot.ui === "commander" || boot.ui === "preferences" || boot.ui === "context" || boot.ui === "sources") bootUi.start()
         if (boot.ui === "materials") rightTab = 1
         if (boot.ui === "console") rightTab = 2
         if (boot.ui === "issues") issuesCard.open = true
     }
 
     Timer { id: bootUi; interval: 400
-            onTriggered: boot.ui === "commander" ? commander.open()
-                       : boot.ui === "context" ? window.openContext(studio.shapes.length ? studio.shapes[0].shapeId : "", 760, 330)
-                       : preferences.open() }
+            onTriggered: {
+                if (boot.ui === "commander") commander.open()
+                else if (boot.ui === "context") window.openContext(studio.shapes.length ? studio.shapes[0].shapeId : "", 760, 330)
+                else if (boot.ui === "sources") sources.open()
+                else preferences.open()
+            }
+    }
 
+    function runCue(js) { return eval(js) }   // --record: a scripted moment of a preview film (QML ids in scope)
     function setMode(m) {
         studio.setMode(m)
         if (m === "build") { explodeTarget = 0; viewport.colorByComponent = false; isolate = "" }
@@ -144,6 +153,7 @@ ApplicationWindow {
         { id: "showAll", group: "Edit", title: "Show everything", icon: "eye", run: () => { window.hidden = ({}); window.isolate = "" } },
         { id: "commander", group: "Edit", title: "Commander: search every action", keys: "Ctrl+K", icon: "search", run: () => commander.open() },
         { id: "preferences", group: "Edit", title: "Preferences…", keys: "Ctrl+,", icon: "sliders", run: () => preferences.open() },
+        { id: "sources", group: "Help", title: "Sources and limits…", icon: "book", run: () => sources.open() },
         // create
         { id: "add.box", group: "Create", title: "Box", icon: "box", run: () => studio.addPrimitive("box") },
         { id: "add.cylinder", group: "Create", title: "Cylinder", icon: "cylinder", run: () => studio.addPrimitive("cylinder") },
@@ -182,6 +192,7 @@ ApplicationWindow {
         { id: "disp.wire", group: "View", title: "Display: wireframe", icon: "wire", checked: () => viewport.displayMode === "wire", run: () => viewport.displayMode = "wire" },
         { id: "disp.xray", group: "View", title: "Display: x-ray", icon: "xray", checked: () => viewport.displayMode === "xray", run: () => viewport.displayMode = "xray" },
         { id: "colorComp", group: "View", title: "Colour by component", keys: "C", icon: "layers", checked: () => viewport.colorByComponent, run: () => viewport.colorByComponent = !viewport.colorByComponent },
+        { id: "flow", group: "View", title: "Flow indicators on pipes", keys: "L", icon: "pipe", checked: () => viewport.flowOn, run: () => viewport.flowOn = !viewport.flowOn },
         { id: "grid", group: "View", title: "Floor grid", keys: "G", icon: "grid", checked: () => window.showGrid, run: () => window.showGrid = !window.showGrid },
         { id: "reference", group: "View", title: "Reference images", keys: "R", icon: "reference", checked: () => window.showReference, run: () => window.showReference = !window.showReference },
         { id: "blueprint", group: "View", title: "Blueprint look on / off", keys: "B", icon: "ruler", checked: () => window.blueprint > 0.5, run: () => bpAnim.go(window.blueprint > 0.5 ? 0 : 1) },
@@ -222,10 +233,11 @@ ApplicationWindow {
                                    "-", "add.tube", "add.nozzle", "add.rotor", "add.grille"] },
         { title: "Part", items: ["part.frame", "part.isolate", "part.hide", "part.play", "-", "part.rework", "part.material", "-", "part.duplicate", "part.delete"] },
         { title: "View", items: ["frameAll", "frameSel", "-", "view.persp", "view.top", "view.right", "view.front", "-",
-                                 "disp.shaded", "disp.lines", "disp.wire", "disp.xray", "-", "colorComp", "blueprint", "grid", "reference"] },
+                                 "disp.shaded", "disp.lines", "disp.wire", "disp.xray", "-", "colorComp", "flow", "blueprint", "grid", "reference"] },
         { title: "Render", items: ["mode.showcase", "render", "-", "sheet.blueprint", "sheet.paper", "-", "blenderOpen", "blenderPull"] },
         { title: "Window", items: ["mode.build", "mode.dissect", "mode.reverse", "mode.showcase", "mode.present", "-", "explain",
-                                   "-", "toggleLeft", "toggleRight", "toggleTimeline", "focus", "-", "tab.attributes", "tab.materials", "tab.console"] }
+                                   "-", "toggleLeft", "toggleRight", "toggleTimeline", "focus", "-", "tab.attributes", "tab.materials", "tab.console"] },
+        { title: "Help", items: ["sources"] }
     ]
     Instantiator {
         model: window.actions.filter(a => !!a.keys)
@@ -271,15 +283,18 @@ ApplicationWindow {
 
     Commander {
         id: commander
+        workspace: window
         actions: window.actions
         onOpenFile: (path) => window.openPath(path)
     }
     Preferences { id: preferences; workspace: window }
+    Sources { id: sources; workspace: window }
     RMenu { id: ctxMenu; implicitWidth: 250 }
     AgentPrompt { id: agentPrompt; onSubmitted: (cid, text) => studio.rework(cid, text) }
 
     // ------------------------------------------------------------------ header: brand, menus, modes, Commander, engine
     header: Rectangle {
+        width: window.width
         height: window.chrome ? 44 : 0
         visible: height > 0
         clip: true
@@ -287,8 +302,10 @@ ApplicationWindow {
         Behavior on height { NumberAnimation { duration: Theme.med } }
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
         RowLayout {
+            id: headerRow
             anchors.fill: parent
             anchors.leftMargin: 12; anchors.rightMargin: 10
+
             spacing: 2
             Rectangle {   // brand mark
                 implicitWidth: 26; implicitHeight: 26; radius: 7
@@ -298,7 +315,7 @@ ApplicationWindow {
                 }
                 Icon { anchors.centerIn: parent; name: "box"; size: 16; color: Theme.onAccent; stroke: 1.9 }
             }
-            Text { text: "REPLICATOR"; color: Theme.text; font.family: Theme.sans; font.weight: Font.Bold; font.letterSpacing: 3.2
+            Text { visible: !window.compact; text: "REPLICATOR"; color: Theme.text; font.family: Theme.sans; font.weight: Font.Bold; font.letterSpacing: 3.2
                    font.pixelSize: 12; Layout.leftMargin: 8; Layout.rightMargin: 14 }
             Repeater {
                 model: window.menus
@@ -316,7 +333,8 @@ ApplicationWindow {
             }
             Item { Layout.fillWidth: true }
             Segmented {
-                segWidth: 112
+                segWidth: window.narrow ? 56 : 112
+                iconsOnly: window.narrow
                 current: studio.mode
                 model: [ { key: "build", label: "Build", icon: "build", hint: "1" }, { key: "dissect", label: "Dissect", icon: "dissect", hint: "2" },
                          { key: "reverse", label: "Reverse", icon: "reverse", hint: "3" }, { key: "showcase", label: "Showcase", icon: "showcase", hint: "4" },
@@ -333,6 +351,7 @@ ApplicationWindow {
                        anchors.verticalCenter: parent.verticalCenter }
             }
             Rectangle {   // Commander entry
+                visible: !window.narrow
                 implicitWidth: 214; implicitHeight: 28; radius: 14
                 color: cmdMa.containsMouse ? Theme.hover : Theme.field
                 border.color: cmdMa.containsMouse ? Theme.accentLine : Theme.line
@@ -342,10 +361,11 @@ ApplicationWindow {
                 Kbd { anchors.right: parent.right; anchors.rightMargin: 7; anchors.verticalCenter: parent.verticalCenter; keys: "Ctrl+K" }
                 MouseArea { id: cmdMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: commander.open() }
             }
-            Text { text: "MODEL"; color: Theme.faint; font.pixelSize: Theme.fsTiny; font.letterSpacing: Theme.caps
+            IconButton { visible: window.narrow; icon: "search"; tip: "Search actions"; keys: "Ctrl+K"; onHit: commander.open() }
+            Text { visible: !window.narrow; text: "MODEL"; color: Theme.faint; font.pixelSize: Theme.fsTiny; font.letterSpacing: Theme.caps
                    font.weight: Font.DemiBold; font.family: Theme.sans; Layout.leftMargin: 12; Layout.rightMargin: 4 }
             RCombo {
-                model: studio.engines; implicitWidth: 104
+                model: studio.engines; implicitWidth: window.narrow ? 92 : 104
                 onActivated: studio.setEngine(currentText)
             }
             IconButton { icon: "sliders"; tip: "Preferences"; keys: "Ctrl+,"; onHit: preferences.open(); Layout.leftMargin: 4 }
@@ -695,6 +715,14 @@ ApplicationWindow {
                                 if (!text.trim()) return
                                 if (modeChip.edit) studio.edit(text); else studio.dream(text)
                             }
+                        }
+                        IconButton {   // dictation: press, speak, press again; the words land in the field, Enter sends
+                            visible: (studio.services.status || {}).stt !== "" && (studio.services.status || {}).stt !== undefined
+                            icon: "mic"; on: studio.listening
+                            tip: studio.listening ? "Stop and transcribe" : "Dictate (CPU Whisper)"
+                            enabled: studio.busy === ""
+                            onHit: studio.toggleDictation()
+                            Connections { target: studio; function onDictated(t) { prompt.text = t; prompt.forceActiveFocus() } }
                         }
                         Pill {
                             primary: true; enabled: studio.busy === ""

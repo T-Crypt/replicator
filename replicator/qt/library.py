@@ -3,6 +3,7 @@ Only the head of each JSON file is parsed for the name and step count, and only 
 from __future__ import annotations
 
 import json
+import sys
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -10,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 FIXTURES = ROOT / "fixtures"
 RECENT_LIMIT = 8
+IMAGE_OUT = (Path.home() / "Replicator" / "image3d" if sys.platform == "win32" or getattr(sys, "frozen", False)
+             else ROOT / "out" / "image3d")
 
 
 def _row(path: Path, kind: str) -> dict | None:
@@ -38,7 +41,7 @@ def examples() -> list[dict]:
 def recents(out: Path) -> list[dict]:
     files: list[tuple[Path, str]] = [(p, "dream") for p in out.glob("*.json")]
     files += [(p, "reverse") for p in (out / "reverse").glob("*/program.json")]
-    files += [(p, "image") for p in (ROOT / "out" / "image3d").glob("*/program.json")]
+    files += [(p, "image") for p in IMAGE_OUT.glob("*/program.json")]
     files.sort(key=lambda t: -t[0].stat().st_mtime)
     rows, seen = [], set()
     for p, kind in files[:RECENT_LIMIT * 4]:        # repeated runs of one subject show once, newest first

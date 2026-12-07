@@ -1,16 +1,19 @@
-"""Dream -> blueprint -> BuildProgram, on local models only (llama-swap :9090 or Strata :8080).
+"""Dream -> blueprint -> BuildProgram. Local engines by default (llama-swap :9090 or Strata :8080), plus optional
+OpenAI-compatible providers configured in ~/.config/Replicator/services.json under "models".
 
 Engines: "dirk" (Dirk-27B, default, reasoning xhigh), "coder"/"agent" (NInfer roles), "strata" (Strata :8080,
-only while it is the resident engine). Nothing here talks to a cloud model.
+only while it is the resident engine). A configured provider adds one selectable id. Its API key is read from the
+environment variable named by "api_key_env" at call time; the key is never in this file, the JSON or a log.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import urllib.request
 from pathlib import Path
 
-from .. import knowledge
+from .. import config, knowledge
 from ..core import assembly, critique
 from ..core.evaluate import EvalError, Evaluator
 from ..core.program import OPS, PLACEMENT, VERSION, op_inputs, validate
@@ -26,12 +29,67 @@ REPAIR_ROUNDS = 2
 CRITIQUE_ROUNDS = 1
 
 
+def providers() -> dict[str, dict]:
+    """The provider registry: local engines first, then valid `models` rows from config.
+
+    Each entry has id, label, base_url, model, api_key_env, extra and local. A configured row that reuses a local id
+    is ignored, and config.load() has already dropped malformed rows. Default (no rows): exactly ENGINES.
+    """
+    out: dict[str, dict] = {}
+    for pid, (url, model, kwargs) in ENGINES.items():
+        out[pid] = {"id": pid, "label": pid, "base_url": url, "model": model,
+                    "api_key_env": "", "extra": {}, "local": True}
+    for row in config.load()["models"]:
+        if row["id"] not in out:
+            out[row["id"]] = {**row, "local": False}
+    return out
+
+
+def engines() -> list[str]:
+    """Ids for the model selector: the local engines plus configured providers."""
+    return list(providers())
+
+
+def _endpoint(base_url: str) -> str:
+    base = base_url.rstrip("/")
+    return base if base.endswith("/chat/completions") else base + "/chat/completions"
+
+
+def engine(name: str = "dirk") -> tuple[str, str, dict, dict]:
+    """Resolve an engine id to (url, model, headers, body extras).
+
+    Body extras are merged into the request JSON. Local engines keep their old behaviour: the extras are the
+    existing chat_template_kwargs. For a configured provider, base_url gets "/chat/completions" appended unless it
+    already ends with that, and the API key is read now from the environment variable named by api_key_env. The key
+    is never returned, logged or repacked into an error; a missing variable raises ValueError naming the variable.
+    """
+    if name in ENGINES:
+        url, model, kwargs = ENGINES[name]
+        return url, model, {"Content-Type": "application/json"}, ({"chat_template_kwargs": kwargs} if kwargs else {})
+    spec = providers().get(name)
+    if spec is None:
+        raise ValueError(f"unknown engine {name!r}; known: {', '.join(providers())}")
+    headers = {"Content-Type": "application/json"}
+    env = spec["api_key_env"]
+    if env:
+        key = os.environ.get(env)
+        if not key:
+            raise ValueError(f"engine {name!r}: environment variable {env} is not set; set it to the API key "
+                             "(the key is read from the environment, never from services.json)")
+        headers["Authorization"] = f"Bearer {key}"
+    return _endpoint(spec["base_url"]), spec["model"], headers, dict(spec["extra"])
+
+
+_resolve = engine  # chat's "engine" parameter shadows the name; this keeps an unshadowed handle
+
+
 def chat(messages: list[dict], engine: str = "dirk", max_tokens: int = 14000, timeout: int = 900) -> str:
-    url, model, kwargs = ENGINES[engine]
+    url, model, headers, extra = _resolve(engine)
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": 0.6}
-    if kwargs:
-        body["chat_template_kwargs"] = kwargs
-    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    for k, v in extra.items():
+        if k not in ("model", "messages"):
+            body[k] = v
+    req = urllib.request.Request(url, json.dumps(body).encode(), headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = json.load(r)
     return data["choices"][0]["message"]["content"] or ""

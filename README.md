@@ -28,6 +28,25 @@ manifold3d, and the workshop window draws on the integrated GPU. Nothing goes to
 ./launch.sh ~/Downloads/robot.glb             # take a mesh apart in Reverse
 ```
 
+### Sources and limits
+
+Every water-loop number in the critic names its publisher and carries a link. Open **Help > Sources and limits** in
+the app, or read `docs/COOLING-SOURCES.md` and `docs/CAD-SOURCES.md`. Vendor wattage claims are not used as thermal
+capacity. A PDF drawing is not called CAD. Real vendor STEP files are user downloads, not bundled assets.
+
+### Windows executable
+
+The Windows build is an onedir PyInstaller app. Build it on Windows 11:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r packaging\windows\requirements.lock
+powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+```
+
+The product is the whole `dist\Replicator` folder. It starts without Python, without a model server and without a
+network. See `docs/WINDOWS-RELEASE.md` for the clean-machine checklist and the unsigned-build SmartScreen note.
+
 ## How it works
 
 <p align="center"><img src="assets/how-it-works.svg" alt="How Replicator works. Five stages: a dream sentence, a blueprint written by Dirk-27B, a BuildProgram of ordered operations, the manifold3d kernel that evaluates every step, and the workshop where the steps materialize. Validation errors loop back to the model for repair, and edits in plain words become JSON Patches on the program. Four modes share one scene: Build, Dissect, Reverse and Showcase. Image to 3D and mesh import come in; a Blender round trip and GLB or STL export go out. The workshop draws on the Intel iGPU; the models run on the RTX card under llama-swap and Berth." width="100%"></p>

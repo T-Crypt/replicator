@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -21,7 +22,8 @@ from PIL import Image
 
 from . import comfy, sheet
 
-OUT = Path(__file__).resolve().parents[2] / "out" / "image3d"
+OUT = (Path.home() / "Replicator" / "image3d" if sys.platform == "win32" or getattr(sys, "frozen", False)
+       else Path(__file__).resolve().parents[2] / "out" / "image3d")
 MV_KEYS = {"front": "front", "back": "back", "left": "left", "right": "right"}
 
 

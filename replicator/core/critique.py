@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
+from . import cooling
 from .assembly import Component
 from .evaluate import Evaluator, RawMesh, Shape
 from .program import op_inputs
@@ -314,7 +315,14 @@ def stability(b: Build) -> list[Issue]:
     return []
 
 
-CHECKS = (floating, cavity_floating, overlaps, array_copies, thin_wall, off_axis, size, missing, stability)
+def cooling_plan(b: Build) -> list[Issue]:
+    """A water-loop plan is optional: no cooling spec and no loop parts means no findings."""
+    return [Issue(f.kind, f.severity, f.subject, f.message)
+            for f in cooling.audit(b.program, b.shapes, b.comps).issues]
+
+
+CHECKS = (floating, cavity_floating, overlaps, array_copies, thin_wall, off_axis, size, missing, stability,
+          cooling_plan)
 
 
 def critique(program: dict, shapes: list[Shape], comps: list[Component]) -> list[Issue]:

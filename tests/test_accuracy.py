@@ -124,6 +124,8 @@ def test_scoped_edit_rejects_changes_outside_the_part():
 def test_knowledge_cards_are_picked_by_subject():
     assert [c.name for c in knowledge.pick("a rocket engine with turbopumps")] == ["rocket_engine"]
     assert [c.name for c in knowledge.pick("a gaming PC with a big graphics card")] == ["desktop_pc"]
+    assert [c.name for c in knowledge.pick("a custom PC water cooling loop with a 360 radiator")] == [
+        "pc_water_cooling", "desktop_pc"]
     assert knowledge.pick("a ceramic teapot") == []
 
 

@@ -8,12 +8,18 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 
 MESA_EGL = "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
 INTEL_ICD = "/usr/share/vulkan/icd.d/intel_icd.json"
 
 
 def pinned_env(software: bool = False) -> dict[str, str]:
+    if sys.platform == "win32":
+        # Windows uses the D3D11 RHI. The Linux variables below would force OpenGL, whose baked-shader path
+        # does not cover the Qt Quick 3D PBR materials on a fresh Windows install.
+        return {"CUDA_VISIBLE_DEVICES": "", "QT_FFMPEG_DECODING_HW_DEVICE_TYPES": "",
+                "QT_FFMPEG_ENCODING_HW_DEVICE_TYPES": "", "QSG_RHI_BACKEND": "d3d11"}
     env = {
         "QSG_RHI_BACKEND": "opengl",
         "__EGL_VENDOR_LIBRARY_FILENAMES": MESA_EGL,
@@ -36,6 +42,10 @@ def apply(software: bool = False) -> None:
 
 
 def nvidia_pids() -> set[int]:
+    if sys.platform == "win32":
+        # The iGPU rule is a lab rule for the 4090 box. A Windows customer may have only an NVIDIA card, so the app
+        # must not quit on it and must not flash a console window running nvidia-smi.
+        return set()
     try:
         out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
                              capture_output=True, text=True, timeout=10).stdout
