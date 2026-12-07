@@ -57,7 +57,7 @@ def main(argv=None) -> int:
     from .qt.bridge import Studio
 
     QGuiApplication.setApplicationName("Replicator")
-    QGuiApplication.setApplicationVersion("0.1.0")
+    QGuiApplication.setApplicationVersion("0.4.0")
     QGuiApplication.setOrganizationName("Replicator")       # Windows: %APPDATA%\Replicator\Replicator.conf
     QGuiApplication.setOrganizationDomain("replicator.local")
     QGuiApplication.setDesktopFileName("replicator")
