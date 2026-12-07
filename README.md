@@ -54,7 +54,7 @@ It runs without Python. Code signing is pending, so SmartScreen warns on first l
 | Engineer a machine | 27 operations, including a Rao bell nozzle, involute gears, NACA wings and ISO 273 screw holes; a print-in-place hinge recipe; mass, centre of gravity and inertia from the exact solid |
 | See inside it | An exploded Dissect view with callouts, a section plane on any axis (`X`), an X-ray view |
 | Design a building | Walls, openings and a roof from one sentence, with a floor plan and elevations on an A3 drawing sheet |
-| Design a PC water loop | A cited audit of pump head, flow, radiator area, coolant limit, tube and fitting sizes, plus flow arrows on the pipe runs |
+| Design a PC water loop | A cited audit of pump head, flow, radiator area, coolant limit, tube and fitting sizes, plus flow arrows on the pipe runs (View > Flow indicators, L) |
 | Understand an existing object | Import STEP, GLB, STL, FBX and 20 more formats, and take it apart in Reverse with an evidence ledger |
 | Print it | Gate STL and 3MF exports on your printer bed; fit, orientation and scale through the MCP tools; printability per part; time and cost through OrcaSlicer |
 | Hand it on | STEP, DXF at full size, STL, 3MF, GLB, OBJ, URDF and MJCF for MuJoCo or ROS, a Blender round trip, Cycles stills |
