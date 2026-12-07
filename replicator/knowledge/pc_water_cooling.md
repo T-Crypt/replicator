@@ -32,12 +32,14 @@ Flow and heat (cited; see docs/COOLING-SOURCES.md):
   and 235 to 250 W with PBO. A 450 W GPU plus a 230 W CPU needs two 360s at the quiet target, not one.
 - Water-to-air delta: 10 C quiet, 5 to 7 C performance. Keep coolant below 50 C; 60 C is the component limit.
   The cited copper radiator and block static test limit is 0.8 bar.
-- Serial CPU/GPU is the default. Parallel costs about +3 C CPU and +2 C GPU in the cited test and can starve a leg.
+- Serial CPU/GPU is the default. Parallel costs about +3 C CPU and +2 C GPU in the cited test. That test measured
+  temperatures only; it did not measure a flow split or a starvation threshold, so do not invent one.
 
 Safety and materials:
 - Never run the pump dry. Fill and bleed at the highest point, drain at the lowest.
-- Do not mix aluminium wetted parts with bare copper or brass, or silver with nickel. Use an inhibited,
-  biocide-containing premix, or distilled water plus inhibitor. Glycol above 20% needs a pump derate check.
+- Do not mix aluminium wetted parts with bare or plated copper, brass or nickel, and do not use silver with nickel.
+  Use an inhibited, biocide-containing premix, or distilled water plus inhibitor. Glycol above 20% needs a pump
+  derate check.
 - Tube wall at least 1.0 mm for 12 mm hard tube, 1.5 mm for 10/13 soft. Do not bend below about 38 mm radius
   without checking for a kink.
 

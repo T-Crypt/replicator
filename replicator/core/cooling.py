@@ -38,13 +38,12 @@ RADIATOR_W_PER_SLOT_10K = 120.0      # conservative floor for a 120 mm slot at 1
 RADIATOR_W_PER_SLOT_10K_THICK = 160.0  # 45 mm class, only with a high-pressure fan
 FLOW_MIN_LPH = 60.0                  # GPU temperature climbs sharply below this (Igor's Lab)
 FLOW_TARGET_LPH = 120.0              # measured CPU gain flattens around 120-135 L/h; 120 is the safer target
-FLOW_PARALLEL_LPH = 135.0
-COOLANT_WARN_C = 50.0
-COOLANT_FIX_C = 55.0
+COOLANT_WARN_C = 50.0                # quiet target from the cited sources
+COOLANT_REVIEW_C = 55.0              # 5 K margin below the hard limit; a review line, not a measured limit
 COOLANT_MAX_C = 60.0                 # Alphacool radiator and block working limit
 MAX_TEST_PRESSURE_BAR = 0.8          # Alphacool copper radiator and Core 1 block static test limit
-DELTA_WARN_C = 10.0
-DELTA_FIX_C = 15.0
+DELTA_WARN_C = 10.0                  # quiet design target from the measured radiator point
+DELTA_REVIEW_C = 15.0                # design review line; no cited hard limit
 BEND_REVIEW_MM = 38.0                # largest common bending jig; review, do not reject
 G14_THREADS = ("g1/4", "g 1/4", "g1/4 bspp", "bspp", "iso 228")
 PUMP_DEFAULTS = {
@@ -101,6 +100,9 @@ SOURCES: dict[str, Source] = {s.key: s for s in (
     Source("tom_gpu", "GeForce RTX 4090 review, power", "Tom's Hardware", "https://www.tomshardware.com/reviews/nvidia-geforce-rtx-4090-review/8", "independent-test"),
     Source("tom_cpu", "Ryzen 9 9950X review, power", "Tom's Hardware", "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x-cpu-review/4", "independent-test"),
     Source("watercool_manual", "HEATKILLER D5 PWM manual, coolant", "Watercool", "https://shop.watercool.de/mediafiles/Manuals/MA_HEATKILLER_D5_PWM_PUMPS.pdf", "vendor-spec"),
+    Source("titan_tube", "EK-Loop acrylic hard tube 12 mm OD", "Titan Rig", "https://www.titanrig.com/ekwb-ek-loop-acrylic-hard-tube-12mm-od-500mm-clear-2-pack.html", "vendor-spec"),
+    Source("titan_fitting", "EK-Quantum Torque HDC-12 compression fitting", "Titan Rig", "https://www.titanrig.com/ekwb-ek-quantum-torque-hdc-12-compression-fitting-for-ekwb-rigid-tubing-12mm-od.html", "vendor-spec"),
+    Source("titan_bend", "Hardline tubing: bending, cutting and installation", "Titan Rig", "https://www.titanrig.com/blog/post/pc-guides-hardline-tubing-bending-cutting-and-installation", "engineering-textbook"),
 )}
 
 
@@ -336,12 +338,13 @@ def audit(program: dict, shapes=None, comps=None) -> Report:
             rep.issues.append(Finding("cooling_radiator", "fix", "",
                                       f"The loop has a {total_heat:g} W heat load but no radiator in the cooling spec. "
                                       "Add the radiator's slot count.", "overclockers_rad"))
-        elif required is not None and required > DELTA_FIX_C:
+        elif required is not None and required > DELTA_REVIEW_C:
             need = int(-(-total_heat // RADIATOR_W_PER_SLOT_10K))
-            rep.issues.append(Finding("cooling_radiator", "fix", "",
+            rep.issues.append(Finding("cooling_radiator", "warn", "",
                                       f"{total_heat:g} W through {cap:g} W of radiator (at 10 K) needs a "
-                                      f"{required:g} K water-to-air rise; above {DELTA_FIX_C:g} K is unsafe. "
-                                      f"Add radiator area: {need} 120 mm slots at 120 W each is the conservative floor.",
+                                      f"{required:g} K water-to-air rise, above the {DELTA_REVIEW_C:g} K review line. "
+                                      f"Add area: {need} 120 mm slots at 120 W each is the conservative floor. "
+                                      "No source sets a hard limit here; check the predicted coolant temperature.",
                                       "overclockers_rad"))
         elif required is not None and required > DELTA_WARN_C:
             rep.issues.append(Finding("cooling_radiator", "warn", "",
@@ -362,7 +365,11 @@ def audit(program: dict, shapes=None, comps=None) -> Report:
                                       f"A {thick:g} mm radiator with a {pressure:g} mm H2O fan will not reach the "
                                       "thick-core capacity. Use a fan rated at least 2.0 mm H2O or a thinner core.",
                                       "noctua_a12"))
-    if not radiators and total_heat is None:
+    if total_heat is None and radiators:
+        rep.issues.append(Finding("cooling_radiator", "warn", "",
+                                  "Radiators are present but heat_sources_w is missing, so thermal sizing cannot be "
+                                  "checked. Add the sustained CPU and GPU package power.", "overclockers_rad"))
+    elif not radiators and total_heat is None:
         rep.issues.append(Finding("cooling_radiator", "warn", "",
                                   "No radiator and no heat load in the cooling spec, so the thermal plan cannot be "
                                   "checked.", "overclockers_rad"))
@@ -373,27 +380,27 @@ def audit(program: dict, shapes=None, comps=None) -> Report:
             rep.issues.append(Finding("cooling_temp", "fix", "",
                                       f"Coolant at {coolant_c:g} C exceeds the {COOLANT_MAX_C:g} C working limit of "
                                       "common radiators and blocks.", "alphacool_temp"))
-        elif coolant_c > COOLANT_FIX_C:
-            rep.issues.append(Finding("cooling_temp", "fix", "",
-                                      f"Coolant at {coolant_c:g} C leaves less than 5 K below the {COOLANT_MAX_C:g} C "
-                                      "limit.", "alphacool_temp"))
+        elif coolant_c > COOLANT_REVIEW_C:
+            rep.issues.append(Finding("cooling_temp", "warn", "",
+                                      f"Coolant at {coolant_c:g} C is above the {COOLANT_REVIEW_C:g} C review line, "
+                                      f"5 K below the {COOLANT_MAX_C:g} C hard limit.", "alphacool_temp"))
         elif coolant_c > COOLANT_WARN_C:
             rep.issues.append(Finding("cooling_temp", "warn", "",
                                       f"Coolant at {coolant_c:g} C is above the {COOLANT_WARN_C:g} C quiet target; "
                                       "keep 10 K below the 60 C limit.", "alphacool_temp"))
     if rep.predicted_coolant_c is not None:
-        if rep.predicted_coolant_c > COOLANT_FIX_C:
+        if rep.predicted_coolant_c > COOLANT_MAX_C:
             rep.issues.append(Finding("cooling_temp", "fix", "",
                                       f"At {ambient:g} C ambient the predicted coolant is {rep.predicted_coolant_c:g} C, "
-                                      f"above the {COOLANT_FIX_C:g} C safety line.", "alphacool_temp"))
+                                      f"above the {COOLANT_MAX_C:g} C hard limit.", "alphacool_temp"))
         elif rep.predicted_coolant_c > COOLANT_WARN_C:
             rep.issues.append(Finding("cooling_temp", "warn", "",
                                       f"At {ambient:g} C ambient the predicted coolant is {rep.predicted_coolant_c:g} C; "
                                       f"keep it below {COOLANT_WARN_C:g} C for margin.", "alphacool_temp"))
-    if delta_target is not None and delta_target > DELTA_FIX_C:
-        rep.issues.append(Finding("cooling_temp", "fix", "",
-                                  f"A target of {delta_target:g} K water-to-air is above the {DELTA_FIX_C:g} K unsafe "
-                                  "line; add radiator area or lower the heat load.", "overclockers_rad"))
+    if delta_target is not None and delta_target > DELTA_REVIEW_C:
+        rep.issues.append(Finding("cooling_temp", "warn", "",
+                                  f"A target of {delta_target:g} K water-to-air is above the {DELTA_REVIEW_C:g} K "
+                                  "review line; add radiator area or lower the heat load.", "overclockers_rad"))
 
     # Pump and flow.
     if not pumps:
@@ -440,14 +447,10 @@ def audit(program: dict, shapes=None, comps=None) -> Report:
         rep.issues.append(Finding("cooling_flow", "warn", "",
                                   "Parallel CPU/GPU runs measured about 3 K hotter on the CPU and 2 K hotter on the "
                                   "GPU than serial. Use it for looks, not for lower temperatures.", "titan_serial"))
-        if flow is not None and flow < FLOW_PARALLEL_LPH:
-            rep.issues.append(Finding("cooling_flow", "warn", "",
-                                      f"Parallel loops need at least {FLOW_PARALLEL_LPH:g} L/h total so neither leg "
-                                      f"starves; this spec lists {flow:g} L/h.", "titan_serial"))
     if _num(spec.get("flow_meter_lph")) is not None and float(spec["flow_meter_lph"]) < 54:
         rep.issues.append(Finding("cooling_flow", "warn", "",
-                                  "The flow meter reads below 54 L/h; in that range the cited meter was 16% low. "
-                                  "Treat the number as indicative.", "igor_flow"))
+                                  "At 30 L/h the cited meter read about 16 percent low; below 54 L/h treat the "
+                                  "reading as indicative, not a calibration point.", "igor_flow"))
     if flow is not None and flow > 150:
         rep.notes.append(f"{flow:g} L/h is above 150 L/h; the cited CPU tests show little gain above about 135 L/h.")
 
@@ -548,7 +551,7 @@ def audit(program: dict, shapes=None, comps=None) -> Report:
             rep.issues.append(Finding("cooling_tube", "warn", "",
                                       f"A {od:g}/{id_:g} mm tube has a {wall:g} mm wall; the cited "
                                       f"{'hard' if hard else 'soft'} tube is {need:g} mm. Thin walls kink and "
-                                      "collapse more easily.", "ek_d5"))
+                                      "collapse more easily.", "titan_tube"))
     fittings = spec.get("fittings") if isinstance(spec.get("fittings"), dict) else {}
     thread = str(fittings.get("thread") or "").strip().lower()
     if thread and thread not in G14_THREADS:
@@ -559,7 +562,7 @@ def audit(program: dict, shapes=None, comps=None) -> Report:
     if od and fit_od and abs(od - fit_od) > 0.1:
         rep.issues.append(Finding("cooling_fitting", "fix", "",
                                   f"The fitting is sized for {fit_od:g} mm OD tube but the loop uses {od:g} mm. "
-                                  "The compression collar will not seal.", "bsp"))
+                                  "The compression collar will not seal.", "titan_fitting"))
     pressure_test = _num(spec.get("pressure_test_bar"))
     if pressure_test is not None and pressure_test > MAX_TEST_PRESSURE_BAR:
         rep.issues.append(Finding("cooling_tube", "warn", "",
@@ -576,7 +579,7 @@ def audit(program: dict, shapes=None, comps=None) -> Report:
         rep.issues.append(Finding("cooling_tube", "warn", "",
                                   f"A {bend:g} mm bend radius is below the {BEND_REVIEW_MM:g} mm largest common "
                                   "bending jig. Check for kinks; no manufacturer minimum was found to enforce.",
-                                  "titan_fill"))
+                                  "titan_bend"))
 
     # Loop volume is reported, not judged: it changes warm-up time, not steady state.
     volume = _num(spec.get("loop_volume_l"))

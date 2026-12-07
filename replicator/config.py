@@ -1,4 +1,6 @@
-"""Optional services, kept outside the repo in ~/.config/Replicator/services.json (mode 600).
+"""Optional services, kept outside the repo in the app settings folder (mode 600).
+
+Linux: ~/.config/Replicator/services.json. Windows: %APPDATA%\\Replicator\\services.json.
 
 Everything here is off until the operator turns it on in Preferences:
   research     bool   Explain and grounded dreams may look things up on the web (only search words leave the machine)
@@ -25,9 +27,18 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
-PATH = Path(os.environ.get("REPLICATOR_SERVICES", Path.home() / ".config" / "Replicator" / "services.json"))
+
+def _default_path() -> Path:
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+        return base / "Replicator" / "services.json"
+    return Path.home() / ".config" / "Replicator" / "services.json"
+
+
+PATH = Path(os.environ.get("REPLICATOR_SERVICES", _default_path()))
 DEFAULTS = {"research": False, "search_url": "", "speak": False, "tts_url": "", "tts_voice": "af_heart",
             "tts_cmd": "", "stt_url": "", "stt_cmd": "", "models": []}
 

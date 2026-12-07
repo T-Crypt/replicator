@@ -68,13 +68,13 @@ def test_a_loop_with_a_radiator_reservoir_or_block_is_detected():
     assert not cooling.detect(rocket)
 
 
-def test_a_small_radiator_is_a_blocking_thermal_failure():
+def test_a_small_radiator_is_a_warning_not_a_hard_limit():
     p = loop_program(radiators=[{"slots": 3, "thickness_mm": 30, "fans": 3}])
     rep = build(p)
     assert rep.heat_load_w == pytest.approx(728.0)
     assert rep.radiator_capacity_w10 == pytest.approx(360.0)
     assert rep.required_delta_t_c == pytest.approx(20.2, abs=0.1)
-    assert any(i.kind == "cooling_radiator" and i.severity == "fix" for i in rep.issues)
+    assert any(i.kind == "cooling_radiator" and i.severity == "warn" for i in rep.issues)
     assert "cooling_radiator" in kinds(rep)
 
 
@@ -143,8 +143,14 @@ def test_pump_inlet_at_reservoir_level_is_a_fix():
     assert any(i.kind == "cooling_air" and i.severity == "fix" for i in rep.issues)
 
 
-def test_coolant_above_fifty_five_is_a_fix():
+def test_coolant_above_fifty_five_is_a_review_warning():
     p = loop_program(coolant_c=58)
+    rep = build(p)
+    assert any(i.kind == "cooling_temp" and i.severity == "warn" for i in rep.issues)
+
+
+def test_coolant_above_sixty_is_a_fix():
+    p = loop_program(coolant_c=61)
     rep = build(p)
     assert any(i.kind == "cooling_temp" and i.severity == "fix" for i in rep.issues)
 
@@ -172,10 +178,17 @@ def test_the_rocket_fixture_gets_no_cooling_findings():
 
 
 def test_cooling_failure_reaches_the_critic_as_a_fix():
-    p = loop_program(radiators=[{"slots": 3, "thickness_mm": 30, "fans": 3}])
+    p = loop_program(wetted_metals=["aluminium", "copper"])
     shapes = Evaluator().step(p)
     issues = critique.critique(p, shapes, assembly.components(p, shapes))
-    assert any(i.kind == "cooling_radiator" and i.severity == "fix" for i in issues)
+    assert any(i.kind == "cooling_metal" and i.severity == "fix" for i in issues)
+
+
+def test_radiators_without_a_heat_load_warn():
+    p = loop_program()
+    del p["cooling"]["heat_sources_w"]
+    rep = build(p)
+    assert any(i.kind == "cooling_radiator" and "heat_sources_w" in i.message for i in rep.issues)
 
 
 def test_the_report_is_plain_json():
