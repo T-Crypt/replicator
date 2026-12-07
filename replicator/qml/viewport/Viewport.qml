@@ -36,6 +36,7 @@ Item {
     property bool turntable: false
     property bool gridOn: true
     property bool referenceOn: true
+    property bool flowOn: true                 // direction arrows on pipe runs
     property real revealMs: 1100
     property alias view: view
     signal picked(string shapeId)
@@ -357,6 +358,36 @@ Item {
                     NumberAnimation on reveal {
                         running: part.modelData.phase === 2
                         from: 1; to: 0; duration: root.revealMs * 0.8; easing.type: Easing.InOutCubic
+                    }
+                }
+            }
+        }
+
+        // Flow indicators: arrowheads placed along each pipe centre line by the core, pointed the way the
+        // coolant runs. The bridge precomputes position and tangent, so the delegate is a fixed-size model.
+        Node {
+            id: flowLayer
+            visible: root.flowOn && !root.showcase && !root.present && root.explode < 0.05
+                     && studio.flowMarkers.length > 0
+            Repeater3D {
+                model: studio.flowMarkers
+                delegate: Model {
+                    required property var modelData
+                    source: "#Cone"
+                    position: Qt.vector3d(modelData.position[0], modelData.position[1], modelData.position[2])
+                    eulerRotation.x: 90 - Math.asin(Math.max(-1, Math.min(1, modelData.direction[1]))) * 180 / Math.PI
+                    eulerRotation.y: Math.atan2(modelData.direction[0], modelData.direction[2]) * 180 / Math.PI
+                    readonly property real d: modelData.diameter_mm || 14
+                    scale: Qt.vector3d(d / 50, d / 30, d / 50)
+                    castsShadows: false
+                    receivesShadows: false
+                    pickable: false
+                    materials: PrincipledMaterial {
+                        baseColor: Qt.rgba(modelData.color[0], modelData.color[1], modelData.color[2], 1)
+                        emissiveFactor: Qt.vector3d(modelData.color[0] * 2.4, modelData.color[1] * 2.4,
+                                                    modelData.color[2] * 2.4)
+                        roughness: 0.12
+                        metalness: 0.0
                     }
                 }
             }

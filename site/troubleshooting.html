@@ -26,7 +26,7 @@
   <header class="head">
     <a class="brand" href="index.html" aria-label="Replicator home">
       <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
-      REPLICATOR <span class="rev">v0.3.0</span>
+      REPLICATOR <span class="rev">v0.4.0</span>
     </a>
     <button class="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
@@ -81,6 +81,7 @@ REPLICATOR_GPU=igpu replicator   # force the integrated GPU
 <li>Use a larger model. A 27B to 32B model is a sensible floor for complex builds; small models fail on assemblies.</li>
 <li>Keep constrained decoding off unless you have measured it. <code>"constrained": true</code> and <code>REPLICATOR_CONSTRAINED=1</code> are opt-in for a reason.</li>
 <li>Run the benchmark on the model before giving it a role: <code>python -m tools.bench run --engine local --task all --seed 13 --trials 3</code>.</li>
+<li>Windows shows "Windows protected your PC": the 0.4.0 preview is unsigned. Choose <strong>More info</strong>, then <strong>Run anyway</strong>. Code signing is pending.</li>
 <li>Read the last error in the console. It quotes the failing operation and parameter.</li>
 </ul>
 <h3 id="the-reply-is-empty">The reply is empty</h3>
@@ -148,7 +149,7 @@ python -m tools.print_job program.json --dry-run   # show the command it would r
       <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
       <div><dt>Drawing</dt><dd>Fault finding</dd></div>
       <div><dt>Dwg no.</dt><dd>R-04</dd></div>
-      <div><dt>Rev</dt><dd>0.3.0</dd></div>
+      <div><dt>Rev</dt><dd>0.4.0</dd></div>
       <div><dt>Scale</dt><dd>1:1</dd></div>
       <div><dt>Sheet</dt><dd>4 of 5</dd></div>
     </dl>

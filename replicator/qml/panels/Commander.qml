@@ -8,13 +8,13 @@ import Replicator.UI
 Popup {
     id: cmd
     property var actions: []
+    property var workspace          // the main window; the Overlay can still be zero-sized when the popup opens
     signal openFile(string path)
 
     parent: Overlay.overlay
-    // (a hidden window, as --shot uses, has a zero-size overlay at the window centre: centre on it then)
-    x: Math.round((parent.width - width) / 2)
-    y: parent.height > 0 ? Math.round(parent.height * 0.14) : -Math.round(height / 2)
-    width: 680
+    x: cmd.workspace ? Math.round((cmd.workspace.width - width) / 2) - (cmd.parent ? cmd.parent.mapToItem(null, 0, 0).x : 0) : 0
+    y: cmd.workspace ? Math.round(cmd.workspace.height * 0.14) - (cmd.parent ? cmd.parent.mapToItem(null, 0, 0).y : 0) : 0
+    width: Math.min(680, cmd.workspace ? cmd.workspace.width - 80 : 680)
     padding: 0
     modal: true
     focus: true
@@ -88,7 +88,7 @@ Popup {
         ListView {
             id: list
             width: parent.width
-            height: Math.min(contentHeight + 12, 420)
+            height: Math.min(contentHeight + 12, 360)
             topMargin: 6; bottomMargin: 6
             clip: true
             model: cmd.results

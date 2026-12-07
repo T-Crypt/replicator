@@ -61,6 +61,7 @@ ApplicationWindow {
     property bool showReference: true
     property bool focusMode: false               // F11: the viewport alone
     property real rightWidth: 380
+    readonly property real rightMax: Math.max(300, Math.min(620, window.width - 560))
     property int rightTab: 0
     Settings {
         category: "workspace"
@@ -77,7 +78,7 @@ ApplicationWindow {
         if (boot.theme) Theme.themeName = boot.theme
         if (boot.accent) Theme.accentName = boot.accent
         if (boot.density) Theme.density = boot.density
-        if (boot.ui === "commander" || boot.ui === "preferences" || boot.ui === "context") bootUi.start()
+        if (boot.ui === "commander" || boot.ui === "preferences" || boot.ui === "context" || boot.ui === "sources") bootUi.start()
         if (boot.ui === "materials") rightTab = 1
         if (boot.ui === "console") rightTab = 2
         if (boot.ui === "issues") issuesCard.open = true
@@ -86,6 +87,7 @@ ApplicationWindow {
     Timer { id: bootUi; interval: 400
             onTriggered: boot.ui === "commander" ? commander.open()
                        : boot.ui === "context" ? window.openContext(studio.shapes.length ? studio.shapes[0].shapeId : "", 760, 330)
+                       : boot.ui === "sources" ? sources.open()
                        : preferences.open() }
 
     function runCue(js) { return eval(js) }   // --record: a scripted moment of a preview film (QML ids in scope)
@@ -147,6 +149,7 @@ ApplicationWindow {
         { id: "showAll", group: "Edit", title: "Show everything", icon: "eye", run: () => { window.hidden = ({}); window.isolate = "" } },
         { id: "commander", group: "Edit", title: "Commander: search every action", keys: "Ctrl+K", icon: "search", run: () => commander.open() },
         { id: "preferences", group: "Edit", title: "Preferences…", keys: "Ctrl+,", icon: "sliders", run: () => preferences.open() },
+        { id: "sources", group: "Help", title: "Sources and limits…", icon: "book", run: () => sources.open() },
         // create
         { id: "add.box", group: "Create", title: "Box", icon: "box", run: () => studio.addPrimitive("box") },
         { id: "add.cylinder", group: "Create", title: "Cylinder", icon: "cylinder", run: () => studio.addPrimitive("cylinder") },
@@ -190,6 +193,7 @@ ApplicationWindow {
         { id: "cut.fwd", group: "View", title: "Section cut: move forward", keys: "]", enabled: () => viewport.cut !== "", run: () => viewport.cutAt = Math.min(1, viewport.cutAt + 0.05) },
         { id: "cut.back", group: "View", title: "Section cut: move back", keys: "[", enabled: () => viewport.cut !== "", run: () => viewport.cutAt = Math.max(0, viewport.cutAt - 0.05) },
         { id: "colorComp", group: "View", title: "Colour by component", keys: "C", icon: "layers", checked: () => viewport.colorByComponent, run: () => viewport.colorByComponent = !viewport.colorByComponent },
+        { id: "flow", group: "View", title: "Flow indicators on pipes", keys: "L", icon: "pipe", checked: () => viewport.flowOn, run: () => viewport.flowOn = !viewport.flowOn },
         { id: "grid", group: "View", title: "Floor grid", keys: "G", icon: "grid", checked: () => window.showGrid, run: () => window.showGrid = !window.showGrid },
         { id: "reference", group: "View", title: "Reference images", keys: "R", icon: "reference", checked: () => window.showReference, run: () => window.showReference = !window.showReference },
         { id: "blueprint", group: "View", title: "Blueprint look on / off", keys: "B", icon: "ruler", checked: () => window.blueprint > 0.5, run: () => bpAnim.go(window.blueprint > 0.5 ? 0 : 1) },
@@ -230,10 +234,11 @@ ApplicationWindow {
                                    "-", "add.tube", "add.nozzle", "add.rotor", "add.grille"] },
         { title: "Part", items: ["part.frame", "part.isolate", "part.hide", "part.play", "-", "part.rework", "part.material", "-", "part.duplicate", "part.delete"] },
         { title: "View", items: ["frameAll", "frameSel", "-", "view.persp", "view.top", "view.right", "view.front", "-",
-                                 "disp.shaded", "disp.lines", "disp.wire", "disp.xray", "-", "cut.cycle", "cut.flip", "cut.fwd", "cut.back", "-", "colorComp", "blueprint", "grid", "reference"] },
+                                 "disp.shaded", "disp.lines", "disp.wire", "disp.xray", "-", "cut.cycle", "cut.flip", "cut.fwd", "cut.back", "-", "colorComp", "flow", "blueprint", "grid", "reference"] },
         { title: "Render", items: ["mode.showcase", "render", "-", "sheet.blueprint", "sheet.paper", "-", "blenderOpen", "blenderPull"] },
         { title: "Window", items: ["mode.build", "mode.dissect", "mode.reverse", "mode.showcase", "mode.present", "-", "explain",
-                                   "-", "toggleLeft", "toggleRight", "toggleTimeline", "focus", "-", "tab.attributes", "tab.materials", "tab.console"] }
+                                   "-", "toggleLeft", "toggleRight", "toggleTimeline", "focus", "-", "tab.attributes", "tab.materials", "tab.console"] },
+        { title: "Help", items: ["sources"] }
     ]
     Instantiator {
         model: window.actions.filter(a => !!a.keys)
@@ -241,7 +246,7 @@ ApplicationWindow {
             required property var modelData
             sequence: modelData.keys
             context: Qt.WindowShortcut
-            enabled: !commander.visible && !preferences.visible
+            enabled: !commander.visible && !preferences.visible && !sources.visible && !agentPrompt.visible
             onActivated: if (modelData.enabled === undefined || modelData.enabled()) modelData.run()
         }
     }
@@ -279,15 +284,18 @@ ApplicationWindow {
 
     Commander {
         id: commander
+        workspace: window
         actions: window.actions
         onOpenFile: (path) => window.openPath(path)
     }
     Preferences { id: preferences; workspace: window }
+    Sources { id: sources; workspace: window }
     RMenu { id: ctxMenu; implicitWidth: 250 }
     AgentPrompt { id: agentPrompt; onSubmitted: (cid, text) => studio.rework(cid, text) }
 
     // ------------------------------------------------------------------ header: brand, menus, modes, Commander, engine
     header: Rectangle {
+        width: window.width
         height: window.chrome ? 44 : 0
         visible: height > 0
         clip: true
@@ -339,7 +347,8 @@ ApplicationWindow {
                 spacing: 7; Layout.rightMargin: 10
                 Icon { name: "spin"; size: 15; color: Theme.accentHi; anchors.verticalCenter: parent.verticalCenter
                        RotationAnimation on rotation { running: studio.busy !== ""; from: 0; to: 360; duration: 1100; loops: Animation.Infinite } }
-                Text { text: studio.busy; color: Theme.accentHi; font.pixelSize: Theme.fsSmall; font.family: Theme.sans
+                Text { visible: window.width >= 1180; text: studio.busy; color: Theme.accentHi
+                       font.pixelSize: Theme.fsSmall; font.family: Theme.sans
                        anchors.verticalCenter: parent.verticalCenter }
             }
             Rectangle {   // Commander entry: a full search field, or a round button on a narrow window
@@ -757,7 +766,7 @@ ApplicationWindow {
         Rectangle {
             id: rightDock
             Layout.fillHeight: true
-            Layout.preferredWidth: window.chrome && window.showRight && !window.empty ? window.rightWidth : 0
+            Layout.preferredWidth: window.chrome && window.showRight && !window.empty ? Math.min(window.rightWidth, window.rightMax) : 0
             visible: Layout.preferredWidth > 0
             clip: true
             color: Theme.panel
@@ -771,7 +780,7 @@ ApplicationWindow {
                 property real startX: 0
                 property real startW: 0
                 onPressed: (m) => { startX = mapToItem(null, m.x, 0).x; startW = window.rightWidth }
-                onPositionChanged: (m) => { if (pressed) window.rightWidth = Math.max(300, Math.min(620, startW - (mapToItem(null, m.x, 0).x - startX))) }
+                onPositionChanged: (m) => { if (pressed) window.rightWidth = Math.max(300, Math.min(window.rightMax, startW - (mapToItem(null, m.x, 0).x - startX))) }
                 Rectangle { anchors.centerIn: parent; width: 2; height: parent.height; color: Theme.accent; opacity: grip.containsMouse || grip.pressed ? 0.7 : 0 }
             }
             SplitView {

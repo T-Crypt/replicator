@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 MESA_EGL = "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
@@ -34,6 +35,10 @@ def should_pin() -> bool:
 
 
 def pinned_env(software: bool = False, pin: bool | None = None) -> dict[str, str]:
+    if sys.platform == "win32":
+        # Windows uses D3D11. The Linux OpenGL/EGL variables would force the wrong RHI and break Quick 3D.
+        return {"QSG_RHI_BACKEND": "d3d11", "CUDA_VISIBLE_DEVICES": "",
+                "QT_FFMPEG_DECODING_HW_DEVICE_TYPES": "", "QT_FFMPEG_ENCODING_HW_DEVICE_TYPES": ""}
     pin = should_pin() if pin is None else pin
     env = {"QSG_RHI_BACKEND": "opengl", "CUDA_VISIBLE_DEVICES": ""}
     if pin:
@@ -60,6 +65,8 @@ def apply(software: bool = False) -> bool:
 
 
 def nvidia_pids() -> set[int]:
+    if sys.platform == "win32":
+        return set()
     try:
         out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
                              capture_output=True, text=True, timeout=10).stdout

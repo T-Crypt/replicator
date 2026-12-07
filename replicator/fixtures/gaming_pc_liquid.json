@@ -2255,5 +2255,77 @@
     "segments": 32
    }
   }
- ]
+ ],
+ "cooling": {
+  "heat_sources_w": {
+   "cpu": 100,
+   "gpu": 450
+  },
+  "ambient_c": 22,
+  "target_delta_t_c": 10,
+  "pump": {
+   "model": "D5",
+   "speed_pct": 100
+  },
+  "flow_lph": 120,
+  "loop": "serial",
+  "radiators": [
+   {
+    "slots": 3,
+    "thickness_mm": 30,
+    "fans": 3,
+    "fan_pressure_mm_h2o": 2.34,
+    "vendor_capacity_w": 1200
+   },
+   {
+    "slots": 2,
+    "thickness_mm": 30,
+    "fans": 2,
+    "fan_pressure_mm_h2o": 2.34
+   }
+  ],
+  "tube": {
+   "od_mm": 14,
+   "id_mm": 10,
+   "hard": true,
+   "material": "acrylic"
+  },
+  "fittings": {
+   "thread": "G1/4",
+   "tube_od_mm": 14
+  },
+  "coolant": {
+   "type": "premix",
+   "inhibitor": true,
+   "biocide": true,
+   "glycol_pct": 0
+  },
+  "ports": {
+   "fill": [
+    40,
+    490,
+    211
+   ],
+   "drain": [
+    40,
+    101,
+    211
+   ],
+   "pump_inlet": [
+    30,
+    120,
+    150
+   ],
+   "reservoir_level": [
+    30,
+    200,
+    150
+   ]
+  },
+  "wetted_metals": [
+   "copper",
+   "brass",
+   "nickel"
+  ]
+ }
 }
