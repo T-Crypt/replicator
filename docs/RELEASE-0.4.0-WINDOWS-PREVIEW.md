@@ -1,6 +1,6 @@
-# Replicator 0.4.0 Windows preview
+# Replicator 0.4.0
 
-This is a Windows preview of the customer build. Unzip the whole folder and run `Replicator.exe`. It starts without Python, a model server, or a network.
+This is the Windows build. Unzip the whole folder and run `Replicator.exe`. It starts without Python, a model server, or a network.
 
 ## What is in this build
 
@@ -14,7 +14,7 @@ This is a Windows preview of the customer build. Unzip the whole folder and run 
 ## Known limits
 
 - Code signing is pending. SmartScreen will warn on first launch. Choose **More info**, then **Run anyway**.
-- This preview is built from `main` at 0.4.0. It includes the 0.3.0 mainline features.
+- This build is made from `main` at 0.4.0. It includes the 0.3.0 mainline features.
 - There is no installer yet. Unzip the folder and run the exe.
 - Blender, ComfyUI and local model servers are optional. The bundled samples work without them.
 
@@ -27,4 +27,6 @@ This is a Windows preview of the customer build. Unzip the whole folder and run 
 
 ## SHA256
 
-See `Replicator-0.4.0-win64.sha256` beside the zip.
+`B794BFABC7F8431FADE1F35CC8EAFB9813A7B88878D0F4AFF84B437B320D8D59`
+
+The same value is in `Replicator-0.4.0-win64.sha256` beside the zip.

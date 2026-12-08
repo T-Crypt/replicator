@@ -11,7 +11,7 @@ replicator
 
 The `app` extra brings the Qt Quick 3D window; `mcp` brings the agent server. Python 3.11 or later. Tested on Linux with Wayland and X11.
 
-On Windows, download the 0.4.0 preview zip from Releases. Unzip the folder and run `Replicator.exe`. It needs no Python. Code signing is pending, so SmartScreen warns on first launch. A mainline installer is still to come.
+On Windows, download the 0.4.0 Windows zip from Releases. Unzip the folder and run `Replicator.exe`. It needs no Python. Code signing is pending, so SmartScreen warns on first launch. A mainline installer is still to come.
 
 To update:
 
