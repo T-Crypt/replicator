@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import QML, gpu
 
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def main(argv=None) -> int:
@@ -35,8 +36,12 @@ def main(argv=None) -> int:
     ap.add_argument("--accent", default="", help="holo | azure | violet | mint | amber | rose")
     ap.add_argument("--density", default="", help="compact | cozy | roomy")
     ap.add_argument("--cue", action="append", default=[], help="QML expression run just before --shot grabs (repeatable)")
-    ap.add_argument("--ui", default="", help="open an overlay for --shot: commander | preferences | materials | console | context | sheet")
+    ap.add_argument("--ui", default="", help="open an overlay for --shot: commander | preferences | sources | materials | console | context | sheet")
     a = ap.parse_args(argv)
+
+    if getattr(sys, "frozen", False) and not (QML / "Main.qml").is_file():
+        print("Replicator bundle is incomplete: missing qml/Main.qml", file=sys.stderr)
+        return 2
 
     if (a.shot or a.record) and "REPLICATOR_SERVICES" not in os.environ:
         # a frame that may end up in a README never shows the operator's endpoints, LAN addresses or paths;
@@ -46,7 +51,7 @@ def main(argv=None) -> int:
     pinned = gpu.apply(software=a.software)
 
     from PySide6.QtCore import QTimer
-    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtGui import QGuiApplication, QIcon
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtQuick3D import QQuick3D
     from PySide6.QtQuickControls2 import QQuickStyle
@@ -54,10 +59,14 @@ def main(argv=None) -> int:
     from .qt.bridge import Studio
 
     QGuiApplication.setApplicationName("Replicator")
+    QGuiApplication.setApplicationVersion("0.4.0")
     QGuiApplication.setOrganizationName("Replicator")       # preferences: ~/.config/Replicator/Replicator.conf
     QGuiApplication.setOrganizationDomain("replicator.local")
     QGuiApplication.setDesktopFileName("replicator")
     app = QGuiApplication(sys.argv[:1])
+    icon = ROOT / "assets" / ("replicator.ico" if sys.platform == "win32" else "replicator.png")
+    if icon.is_file():
+        app.setWindowIcon(QIcon(str(icon)))
     if a.shot or a.record:  # a headless frame never reads or writes the operator's preferences
         import tempfile
         from PySide6.QtCore import QSettings
@@ -76,7 +85,8 @@ def main(argv=None) -> int:
                     (QPalette.AlternateBase, "#2d3035"), (QPalette.Text, "#d9dce1"), (QPalette.Button, "#2d3035"),
                     (QPalette.ButtonText, "#d9dce1"), (QPalette.Highlight, "#3d8ee6"), (QPalette.HighlightedText, "#ffffff"),
                     (QPalette.ToolTipBase, "#1a1b1e"), (QPalette.ToolTipText, "#d9dce1"), (QPalette.PlaceholderText, "#5c616a"),
-                    (QPalette.Mid, "#3a3d43"), (QPalette.Dark, "#1c1d20"), (QPalette.Light, "#3a3d43")):
+                    (QPalette.Mid, "#3a3d43"), (QPalette.Dark, "#1c1d20"), (QPalette.Light, "#3a3d43"),
+                    (QPalette.Link, "#7ad4f2"), (QPalette.LinkVisited, "#7ad4f2")):
         pal.setColor(role, QColor(c))
     app.setPalette(pal)
 

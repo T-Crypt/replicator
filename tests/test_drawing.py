@@ -57,6 +57,8 @@ def test_the_svg_font_is_a_portable_list_qt_gets_one_installed_family():
     from replicator.qt.svg import _one_family
     assert drawing.FONT.endswith("sans-serif") and "Mono" not in drawing.FONT
     have = QFontDatabase.families()
+    if not have:
+        pytest.skip("Qt has no font database in this headless session")
     assert _one_family("'Nowhere Sans', " + drawing.FONT) in have
     assert _one_family("'Nowhere Sans', Nowhere2") in have
 

@@ -51,6 +51,8 @@ def test_cost_is_material_plus_machine_time():
 def test_the_command_follows_the_orca_wiki_example(tmp_path):
     cmd = slicer.command("orca-slicer", tmp_path / "m.3mf", tmp_path / "o.3mf",
                          settings=[tmp_path / "process.json", tmp_path / "printer.json"], filaments=[tmp_path / "pla.json"])
-    assert cmd[:3] == ["orca-slicer", "--load-settings", f"{tmp_path}/process.json;{tmp_path}/printer.json"]
-    assert cmd[3:5] == ["--load-filaments", f"{tmp_path}/pla.json"]
-    assert cmd[5:] == ["--arrange", "1", "--slice", "0", "--export-3mf", f"{tmp_path}/o.3mf", "--", f"{tmp_path}/m.3mf"]
+    assert cmd[:3] == ["orca-slicer", "--load-settings",
+                       f"{tmp_path / 'process.json'};{tmp_path / 'printer.json'}"]
+    assert cmd[3:5] == ["--load-filaments", f"{tmp_path / 'pla.json'}"]
+    assert cmd[5:] == ["--arrange", "1", "--slice", "0", "--export-3mf", f"{tmp_path / 'o.3mf'}",
+                       "--", f"{tmp_path / 'm.3mf'}"]

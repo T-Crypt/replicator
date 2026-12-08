@@ -2,7 +2,7 @@
   <div>
     <p class="sheetline"><b>R-01</b> · T-CRYPT / REPLICATOR / GENERAL ARRANGEMENT / SHEET 1 OF 5</p>
     <h1>Real machines,<br>down to the millimetre.</h1>
-    <p class="lede">Describe a machine. Replicator plans it, builds it as an <strong>exact solid</strong>, measures it with thirteen checks, and takes it apart again. Then you print it, or hand it to CAD.</p>
+    <p class="lede">Describe a machine. Replicator plans it, builds it as an <strong>exact solid</strong>, measures it with fourteen checks, and takes it apart again. Then you print it, or hand it to CAD.</p>
     <div class="actions">
       <div class="cmd">
         <code>pipx install "replicator-workshop[app,mcp]"</code>
@@ -14,7 +14,7 @@
     </div>
     <p class="hero-foot">
       <span><i></i>Python 3.11+</span>
-      <span><i></i>Linux, Wayland or X11</span>
+      <span><i></i>Linux and Windows preview</span>
       <span><i></i>Any OpenAI-compatible model</span>
       <span><i></i>MIT</span>
     </p>
@@ -37,7 +37,7 @@
 
 <div class="bom" role="list" aria-label="Replicator in numbers">
   <div role="listitem"><b>27</b><span>Modelling operations</span></div>
-  <div role="listitem"><b>13</b><span>Measured checks</span></div>
+  <div role="listitem"><b>14</b><span>Measured checks</span></div>
   <div role="listitem"><b>47</b><span>Material presets</span></div>
   <div role="listitem"><b>24</b><span>Import formats</span></div>
 </div>
@@ -60,6 +60,7 @@
     <div class="row"><dt>Engineer</dt><dd><b>27 operations</b> including a Rao bell nozzle, involute gears, NACA wings and ISO 273 screw holes. Mass, centre of gravity and inertia come from the exact solid.</dd></div>
     <div class="row"><dt>See inside</dt><dd>An exploded Dissect view with callouts, a <b>section plane on any axis</b>, and an X-ray display. Move the cut with <code>[</code> and <code>]</code>.</dd></div>
     <div class="row"><dt>Take apart</dt><dd>Import STEP, GLB, STL, FBX and 20 more formats. Reverse finds pieces, repeated patterns, contacts and a likely assembly order, and marks every finding <b>observed</b>, <b>inferred</b> or <b>unknown</b>.</dd></div>
+    <div class="row"><dt>Cool a PC</dt><dd>A water-loop audit checks pump head, flow, radiator area, coolant limit and fitting sizes against cited data. Turn on <b>View &gt; Flow indicators</b> (L) to see direction arrows on the pipe runs. Open <b>Help &gt; Sources and limits</b> for every source.</dd></div>
     <div class="row"><dt>Print</dt><dd>Gate STL and 3MF exports on your printer bed. Overhang, wall and small-feature checks run per part; OrcaSlicer reports time and cost. An export that does not fit is refused with the axis named.</dd></div>
     <div class="row"><dt>Hand it on</dt><dd>STEP, DXF at full size, STL, 3MF, GLB, OBJ, URDF and MJCF for MuJoCo or ROS, an A3 drawing sheet, a Blender round trip and Cycles stills.</dd></div>
     <div class="row"><dt>Agents</dt><dd>An MCP server that validates and builds every write before it reaches the file. Edits come back as JSON Patches, each one a version you can undo.</dd></div>
@@ -111,6 +112,7 @@
   <div class="sechead"><span class="no">§ 6</span><h2>Start</h2><span class="note">No model needed for the examples</span></div>
   <dl class="rows">
     <div class="row"><dt>Install</dt><dd>Python 3.11 or later. <code>pipx install "replicator-workshop[app,mcp]"</code> then <code>replicator</code>. The start screen lists nine examples; open one and the workshop works without any model.</dd></div>
+    <div class="row"><dt>Windows</dt><dd>Download the 0.4.0 preview zip from Releases. It runs without Python. Code signing is pending, so SmartScreen warns on first launch.</dd></div>
     <div class="row"><dt>Add a model</dt><dd>Point it at any OpenAI-compatible endpoint. For a llama.cpp server on the same machine, nothing needs setting; otherwise name the URL, model and key variable in <code>services.json</code>.</dd></div>
     <div class="row"><dt>Drive it</dt><dd><code>replicator-mcp</code> serves the workshop over stdio. <code>python -m tools.check program.json</code> validates, builds and measures from a terminal.</dd></div>
   </dl>

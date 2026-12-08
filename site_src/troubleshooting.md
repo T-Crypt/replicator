@@ -68,6 +68,7 @@ The model's program failed validation or the kernel three times. This is a model
 - Use a larger model. A 27B to 32B model is a sensible floor for complex builds; small models fail on assemblies.
 - Keep constrained decoding off unless you have measured it. `"constrained": true` and `REPLICATOR_CONSTRAINED=1` are opt-in for a reason.
 - Run the benchmark on the model before giving it a role: `python -m tools.bench run --engine local --task all --seed 13 --trials 3`.
+- Windows shows "Windows protected your PC": the 0.4.0 preview is unsigned. Choose **More info**, then **Run anyway**. Code signing is pending.
 - Read the last error in the console. It quotes the failing operation and parameter.
 
 ### The reply is empty

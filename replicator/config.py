@@ -24,9 +24,18 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
-PATH = Path(os.environ.get("REPLICATOR_SERVICES", Path.home() / ".config" / "Replicator" / "services.json"))
+
+def _default_path() -> Path:
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+        return base / "Replicator" / "services.json"
+    return Path.home() / ".config" / "Replicator" / "services.json"
+
+
+PATH = Path(os.environ.get("REPLICATOR_SERVICES", _default_path()))
 DEFAULTS = {"research": False, "search_url": "", "speak": False, "tts_url": "", "tts_voice": "af_heart",
             "tts_cmd": "", "stt_url": "", "stt_cmd": "", "endpoints": [], "printers": [], "active_printer": "",
             "default_engine": ""}

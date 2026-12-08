@@ -26,7 +26,7 @@
   <header class="head">
     <a class="brand" href="index.html" aria-label="Replicator home">
       <svg viewBox="0 0 24 24" fill="none" stroke="#2fc3ff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6a6 6 0 0 0 0 12" stroke="#74dbff" opacity=".65"/></svg>
-      REPLICATOR <span class="rev">v0.3.0</span>
+      REPLICATOR <span class="rev">v0.4.0</span>
     </a>
     <button class="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
@@ -45,7 +45,9 @@
 <pre><code class="language-sh">pipx install &quot;replicator-workshop[app,mcp]&quot;
 replicator
 </code></pre>
-<p>The <code>app</code> extra brings the Qt Quick 3D window; <code>mcp</code> brings the agent server. Python 3.11 or later. Tested on Linux with Wayland and X11. To update:</p>
+<p>The <code>app</code> extra brings the Qt Quick 3D window; <code>mcp</code> brings the agent server. Python 3.11 or later. Tested on Linux with Wayland and X11.</p>
+<p>On Windows, download the 0.4.0 preview zip from Releases. Unzip the folder and run <code>Replicator.exe</code>. It needs no Python. Code signing is pending, so SmartScreen warns on first launch. A mainline installer is still to come.</p>
+<p>To update:</p>
 <pre><code class="language-sh">pipx upgrade replicator-workshop
 </code></pre>
 <p>The start screen lists nine examples, including a Raspberry Pi 5 at real scale and a two-bedroom house. Open one and the workshop fills: the object list on the right, the timeline along the bottom, the specify box at the bottom centre.</p>
@@ -406,7 +408,7 @@ python -m tools.print_job program.json --dry-run   # print the slicer command on
       <div><dt>Project</dt><dd class="strong">Replicator</dd></div>
       <div><dt>Drawing</dt><dd>Usage notes</dd></div>
       <div><dt>Dwg no.</dt><dd>R-02</dd></div>
-      <div><dt>Rev</dt><dd>0.3.0</dd></div>
+      <div><dt>Rev</dt><dd>0.4.0</dd></div>
       <div><dt>Scale</dt><dd>1:1</dd></div>
       <div><dt>Sheet</dt><dd>2 of 5</dd></div>
     </dl>

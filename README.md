@@ -25,7 +25,7 @@
 
 Replicator is a 3D workshop for engineers. A language model you choose plans the object and writes a
 **BuildProgram**: an ordered list of solid-modelling operations in JSON. The manifold3d kernel builds it step
-by step, and thirteen measured checks test the result. Every part has a size, a material and a mass, so you can
+by step, and fourteen measured checks test the result. Every part has a size, a material and a mass, so you can
 cut it open, draw it, export it to CAD or a simulator, and send it to a printer.
 
 Most of it needs no model at all. Open one of the nine examples, import any of 24 file formats and take the model
@@ -42,6 +42,9 @@ Python 3.11 or later, tested on Linux (Wayland and X11). The start screen lists 
 objects, point Replicator at any OpenAI-compatible endpoint (llama.cpp, Ollama, vLLM or a hosted API); see
 [Models](https://github.com/T-Crypt/replicator/blob/main/docs/GUIDE.md#models).
 
+A Windows 0.4.0 preview zip is on [Releases](https://github.com/T-Crypt/replicator/releases/tag/v0.4.0-windows-preview).
+It runs without Python. Code signing is pending, so SmartScreen warns on first launch.
+
 <p align="center"><img src="https://raw.githubusercontent.com/T-Crypt/replicator/main/assets/build-timeline.gif" alt="A liquid-cooled PC builds one step at a time along the timeline, slides apart in Dissect mode with callouts, gets cut open by a moving section plane, then turns on the Showcase stage." width="900"></p>
 
 ## What it does
@@ -51,11 +54,15 @@ objects, point Replicator at any OpenAI-compatible endpoint (llama.cpp, Ollama, 
 | Engineer a machine | 27 operations, including a Rao bell nozzle, involute gears, NACA wings and ISO 273 screw holes; a print-in-place hinge recipe; mass, centre of gravity and inertia from the exact solid |
 | See inside it | An exploded Dissect view with callouts, a section plane on any axis (`X`), an X-ray view |
 | Design a building | Walls, openings and a roof from one sentence, with a floor plan and elevations on an A3 drawing sheet |
+| Design a PC water loop | A cited audit of pump head, flow, radiator area, coolant limit, tube and fitting sizes, plus flow arrows on the pipe runs (View > Flow indicators, L) |
 | Understand an existing object | Import STEP, GLB, STL, FBX and 20 more formats, and take it apart in Reverse with an evidence ledger |
 | Print it | Gate STL and 3MF exports on your printer bed; fit, orientation and scale through the MCP tools; printability per part; time and cost through OrcaSlicer |
 | Hand it on | STEP, DXF at full size, STL, 3MF, GLB, OBJ, URDF and MJCF for MuJoCo or ROS, a Blender round trip, Cycles stills |
 | Drive it from an agent | An MCP server whose every write is validated and built before it lands |
 | Test a model | A seeded benchmark scored by measuring the solid, with a regression gate |
+
+The water-loop checks cite their sources. Open **Help > Sources and limits** in the app, or read
+[docs/COOLING-SOURCES.md](docs/COOLING-SOURCES.md) and [docs/CAD-SOURCES.md](docs/CAD-SOURCES.md).
 
 ## Modes
 

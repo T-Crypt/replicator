@@ -51,6 +51,10 @@ Rectangle {
                           + (m.assumed ? " * " + m.assumed + " part(s) have no recognised material and count as aluminium." : "")
                           + (m.stands === false ? " It would tip over." : m.stands ? " It stands on its footprint." : "")
         }
+        Chip { visible: studio.stepCount > 0 && studio.flowReport.velocity_m_s !== undefined; label: "FLOW"
+               value: (studio.flowReport.flow_lph !== undefined ? Math.round(studio.flowReport.flow_lph) + " L/h · " : "")
+                      + Number(studio.flowReport.velocity_m_s).toFixed(2) + " m/s"
+               valueColor: studio.flowReport.reynolds < 2300 ? Theme.inferred : Theme.text }
         Chip { visible: studio.stepCount > 0; label: "KERNEL"
                value: (sb.st.buildMs !== undefined ? sb.st.buildMs.toFixed(1) : "—") + " ms"
                valueColor: sb.st.buildMs > 120 ? Theme.amber : Theme.text }

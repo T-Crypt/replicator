@@ -66,7 +66,16 @@ Item {
                     }
                 }
             }
-            Item { width: 1; height: 40 }
+            Item { width: 1; height: 12 }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "Every water-loop number is cited.  <a href=\"sources\">Sources and limits</a>"
+                color: Theme.faint; linkColor: Theme.accentHi
+                font.pixelSize: Theme.fsTiny; font.family: Theme.sans
+                textFormat: Text.StyledText
+                onLinkActivated: w.runAction("sources")
+            }
+            Item { width: 1; height: 30 }
 
             Repeater {
                 model: [ ["EXAMPLES", studio.examples], ["RECENT", studio.recents] ]

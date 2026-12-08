@@ -24,6 +24,10 @@ Rules:
 - Give each part a material from: brushed steel, titanium, aluminium, dark ceramic, carbon fibre, rubber,
   matte polymer, glass, copper, gold, emissive glow (with a colour), painted (with a colour).
 
+For a PC water loop, add a top-level "cooling" object with heat_sources_w, ambient_c, pump model, flow_lph,
+radiator slots and thickness, tube od/id, fitting thread and tube size, coolant type and inhibitor, wetted_metals,
+and the fill, drain, pump-inlet and reservoir-level points. The program pass copies it and the critic checks it.
+
 Reply with ONE ```json block, nothing after it:
 {"title": "...", "summary": "two sentences", "style": "...", "dimensions": [x, y, z],
  "parts": [{"name": "...", "role": "what it does", "shape": "how to build it from the primitives above",

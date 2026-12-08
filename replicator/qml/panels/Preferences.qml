@@ -10,10 +10,10 @@ Popup {
     property var workspace          // the main window (layout toggles live there)
 
     parent: Overlay.overlay
-    x: Math.round((parent.width - width) / 2)
-    y: Math.round((parent.height - height) / 2)
-    width: 640
-    height: Math.min(implicitHeight, parent.height - 32)
+    x: pf.workspace ? Math.round((pf.workspace.width - width) / 2) - (pf.parent ? pf.parent.mapToItem(null, 0, 0).x : 0) : 0
+    y: pf.workspace ? Math.round((pf.workspace.height - height) / 2) - (pf.parent ? pf.parent.mapToItem(null, 0, 0).y : 0) : 0
+    width: Math.min(640, pf.workspace ? pf.workspace.width - 80 : 640)
+    height: Math.min(implicitHeight, pf.workspace ? pf.workspace.height - 32 : implicitHeight)
     padding: 22
     modal: true
     focus: true
@@ -197,7 +197,7 @@ Popup {
             }
             Text {
                 Layout.fillWidth: true
-                text: "Research sends only search words, never your build. Voice runs on the CPU. Saved in services.json (mode 600) in the Replicator config folder."
+                text: "Research sends only search words, never your build. Voice runs on the CPU. Saved in services.json (mode 600) in the app settings folder. Windows: %APPDATA%\\Replicator."
                 color: Theme.faint; font.pixelSize: Theme.fsTiny; font.family: Theme.sans; wrapMode: Text.WordWrap
             }
             Text {

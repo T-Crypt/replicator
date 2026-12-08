@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import Property, QCoreApplication, QObject, QFileSystemWatcher, QTimer, QUrl, Signal, Slot
 
 from .. import config, voice
-from ..core import assembly, critique, drawing, explain, importers, materials, physics, printers, reverse
+from ..core import assembly, critique, drawing, explain, flow, importers, materials, physics, printers, reverse
 from ..core import export as exporter
 from ..core.evaluate import EvalError, Evaluator, RawMesh, bounds
 from ..core.ops_engineering import HOLES
@@ -298,6 +298,36 @@ class Studio(QObject):
         if kg is not None:
             out["kg"] = float(kg)
         return out
+
+    @Property("QVariantList", notify=factsChanged)
+    def flowSegments(self):
+        """Pipe centre lines for the viewport's flow markers: points, direction, colour and visual speed."""
+        if not self._program:
+            return []
+        try:
+            return flow.segments(self._program, self._comps)
+        except Exception:  # noqa: BLE001 - a malformed flow hint must not break the viewport
+            return []
+
+    @Property("QVariantList", notify=factsChanged)
+    def flowMarkers(self):
+        """Static arrow positions along the flow runs: position, tangent, colour and size, plain lists."""
+        if not self._program:
+            return []
+        try:
+            return flow.markers(self._program, self._comps)
+        except Exception:  # noqa: BLE001 - a malformed flow hint must not break the viewport
+            return []
+
+    @Property("QVariantMap", notify=factsChanged)
+    def flowReport(self):
+        """1D hydraulics at the stated flow: velocity, Reynolds number and tube pressure drop, plain numbers."""
+        if not self._program:
+            return {}
+        try:
+            return flow.hydraulic_report(self._program).as_dict()
+        except Exception:  # noqa: BLE001 - a report is optional
+            return {}
 
     @Property(str, constant=True)
     def drawsOn(self):
