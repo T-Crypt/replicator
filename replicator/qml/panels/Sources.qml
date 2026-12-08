@@ -101,7 +101,7 @@ Popup {
                 Head { text: "SAFETY AND MATERIALS" }
                 Para {
                     text: "<b>Coolant limit:</b> 60 C maximum working temperature and a 0.8 bar static test limit for the "
-                          + "cited Alphacool copper radiators and Core 1 block. The audit warns at 50 C and blocks at 55 C. "
+                          + "cited Alphacool copper radiators and Core 1 block. The audit treats 50 C as the quiet target, 55 C as a review line, and 60 C as the cited component limit. "
                           + "<a href=\"https://shop.alphacool.com/shop/radiatoren/120mm/14468-alphacool-nexxxos-hpe-30-full-copper-120mm-radiator\">Alphacool HPE</a>."
                 }
                 Para {
