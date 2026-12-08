@@ -42,7 +42,7 @@ Python 3.11 or later, tested on Linux (Wayland and X11). The start screen lists 
 objects, point Replicator at any OpenAI-compatible endpoint (llama.cpp, Ollama, vLLM or a hosted API); see
 [Models](https://github.com/T-Crypt/replicator/blob/main/docs/GUIDE.md#models).
 
-A Windows 0.4.0 preview zip is on [Releases](https://github.com/T-Crypt/replicator/releases/tag/v0.4.0-windows-preview).
+A Windows 0.4.0 zip is on [Releases](https://github.com/T-Crypt/replicator/releases/latest).
 It runs without Python. Code signing is pending, so SmartScreen warns on first launch.
 
 <p align="center"><img src="https://raw.githubusercontent.com/T-Crypt/replicator/main/assets/build-timeline.gif" alt="A liquid-cooled PC builds one step at a time along the timeline, slides apart in Dissect mode with callouts, gets cut open by a moving section plane, then turns on the Showcase stage." width="900"></p>
